@@ -1,7 +1,7 @@
 
 dash.draw('week', (sel) => {
   const d = KM.dates();
-  sel.replaceChildren(...d.slice().reverse().map(x => new Option('Замер ' + KM.fmtY(x) + ' (' + ['вс','пн','вт','ср','чт','пт','сб'][new Date(x + 'T00:00:00Z').getUTCDay()] + ')', x)));
+  sel.replaceChildren(...d.slice().reverse().map(x => new Option(KM.fmtY(x) + ' (' + ['вс','пн','вт','ср','чт','пт','сб'][new Date(x + 'T00:00:00Z').getUTCDay()] + ')', x)));
   sel.value = KM.week() || '';
   sel.onchange = () => dash.setParams({week: sel.value});
 });
@@ -49,7 +49,7 @@ dash.draw('heat', {
     const y = d3.scaleBand().domain(hotels).range([top, top + cellH*hotels.length]).padding(0.08);
     const max = d3.max(rows, r => r.n) || 1;
     const svg = d3.select(el).append('svg').attr('height', top + cellH*hotels.length + 4).attr('role','img')
-      .attr('aria-label','Тепловая карта: число изменений на сайтах конкурентов по замерам');
+      .attr('aria-label','Тепловая карта: число изменений на сайтах конкурентов по проверкам');
     const sel = KM.week();
     svg.append('g').selectAll('text').data(dts).join('text').attr('x', d => x(d) + x.bandwidth()/2).attr('y', 14).attr('text-anchor','middle')
       .text(d => KM.fmt(d)).style('font-weight', d => d === sel ? '600' : null).style('fill', d => d === sel ? 'var(--color-fg)' : null);
@@ -83,7 +83,7 @@ dash.draw('changes_rows', (tb) => {
   const w = KM.week();
   const rows = c.data.filter(r => r.date === w)
     .sort((a,b) => KM.HOTELS.indexOf(a.hotel) - KM.HOTELS.indexOf(b.hotel) || (a.kind === 'Убрано') - (b.kind === 'Убрано') || a.section.localeCompare(b.section));
-  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = w === KM.dates()[0] ? 'Первый замер мониторинга — сравнивать не с чем.' : 'С прошлого замера изменений нет.'; return; }
+  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = w === KM.dates()[0] ? 'Это первая проверка — сравнивать пока не с чем.' : 'С прошлой проверки ничего не поменялось.'; return; }
   let prev = null;
   for (const r of rows) {
     const tr = tb.insertRow(); tr.dataset.key = r.id;
@@ -144,13 +144,13 @@ dash.draw('weekly', {
     const x = d3.scaleBand().domain(rows.map(r => r.date)).range([m.l, W - m.r]).padding(0.25);
     const x2 = d3.scaleBand().domain(['added','removed']).range([0, x.bandwidth()]).padding(0.08);
     const y = d3.scaleLinear().domain([0, d3.max(rows, r => Math.max(r.added, r.removed)) || 1]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(el).append('svg').attr('height', H).attr('role','img').attr('aria-label','Столбцы: новые и снятые позиции у конкурентов по замерам');
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role','img').attr('aria-label','Столбцы: добавленные и убранные акции и предложения у конкурентов по проверкам');
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r))).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke','var(--cds-chart-grid)'); });
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(KM.fmt).tickSizeOuter(0)).call(g => g.selectAll('line,path').style('stroke','var(--cds-chart-axis)'));
     const sel = KM.week();
     const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', d => `translate(${x(d.date)},0)`).style('cursor','pointer')
       .on('click', (e, d) => dash.setParams({week: d.date}))
-      .on('mousemove', (e, d) => { const b = el.getBoundingClientRect(); tip.hidden = false; tip.replaceChildren(); const t1 = document.createElement('b'); t1.textContent = 'Замер ' + KM.fmtY(d.date); const t2 = document.createElement('div'); t2.textContent = 'новых: ' + d.added + ' · убрано: ' + d.removed; tip.append(t1, t2); tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 180) + 'px'; tip.style.top = (e.clientY - b.top + 12) + 'px'; })
+      .on('mousemove', (e, d) => { const b = el.getBoundingClientRect(); tip.hidden = false; tip.replaceChildren(); const t1 = document.createElement('b'); t1.textContent = 'Проверка ' + KM.fmtY(d.date); const t2 = document.createElement('div'); t2.textContent = 'новых: ' + d.added + ' · убрано: ' + d.removed; tip.append(t1, t2); tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 180) + 'px'; tip.style.top = (e.clientY - b.top + 12) + 'px'; })
       .on('mouseleave', () => { tip.hidden = true; });
     ['added','removed'].forEach((k,i) => g.append('rect').attr('x', x2(k)).attr('width', x2.bandwidth()).attr('y', d => y(d[k])).attr('height', d => y(0) - y(d[k])).attr('rx', 2)
       .style('fill', dash.colors[i]).style('opacity', d => d.date === sel ? 1 : 0.55));
@@ -184,7 +184,7 @@ const KMfilter = () => {
 dash.draw('arch_count', (el) => {
   const rows = KMfilter();
   if (!rows) return KM.dashify(el);
-  el.textContent = 'Найдено позиций: ' + rows.length + (rows.length > 300 ? ' · показаны первые 300, уточните поиск' : '') + ' · свежие сверху';
+  el.textContent = 'Найдено: ' + rows.length + (rows.length > 300 ? ' · показаны первые 300, уточните поиск' : '') + ' · свежие сверху';
 });
 dash.draw('offers_rows', (tb) => {
   tb.replaceChildren();
