@@ -49,7 +49,7 @@ dash.draw('heat', {
     const y = d3.scaleBand().domain(hotels).range([top, top + cellH*hotels.length]).padding(0.08);
     const max = d3.max(rows, r => r.n) || 1;
     const svg = d3.select(el).append('svg').attr('height', top + cellH*hotels.length + 4).attr('role','img')
-      .attr('aria-label','Тепловая карта: число изменений на сайтах конкурентов по проверкам');
+      .attr('aria-label','Все отели по дням: число изменений на сайтах конкурентов по проверкам');
     const sel = KM.week();
     svg.append('g').selectAll('text').data(dts).join('text').attr('x', d => x(d) + x.bandwidth()/2).attr('y', 14).attr('text-anchor','middle')
       .text(d => KM.fmt(d)).style('font-weight', d => d === sel ? '600' : null).style('fill', d => d === sel ? 'var(--color-fg)' : null);
@@ -107,7 +107,9 @@ dash.draw('own_promos', (box) => {
   const groups = [['На даты', own.filter(x => !x.always)], ['Действуют постоянно', own.filter(x => x.always)]];
   for (const [g, xs] of groups) { if (!xs.length) continue; box.append(el('div', 'km-op-h', g));
     for (const x of xs) { const t = el('div', 'km-opt pk-' + x.kind); t.append(el('div', 'km-opt-top')); const b = el('div', 'km-opt-b');
-      b.append(el('div', 'km-opt-badge', x.badge), el('div', 'km-opt-t', x.title), el('div', 'km-opt-p', (x.always ? 'постоянно' : pdate(x.start) + ' – ' + pdate(x.end)) + ' · ' + PKN[x.kind]), el('div', 'km-opt-n', x.note));
+      b.append(el('div', 'km-opt-badge', x.badge), el('div', 'km-opt-t', x.title), el('div', 'km-opt-p', (x.always ? 'постоянно' : pdate(x.start) + ' – ' + pdate(x.end)) + ' · ' + PKN[x.kind]));
+      if (x.limits && x.limits.length) { const lm = el('div', 'km-lim'); x.limits.forEach(t => lm.append(el('span', '', t))); b.append(lm); }
+      b.append(el('div', 'km-opt-n', x.note));
       if (x.url) { const a = el('a', '', 'Подробнее на сайте ↗'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; b.append(a); }
       t.append(b); box.append(t); } }
 });
@@ -134,7 +136,7 @@ dash.draw('promo_cal', (box) => {
     const hh = el('div', 'km-pc-hotel' + (i ? '' : ' own')); const ic = el('i'); ic.style.background = GR[i]; hh.append(ic, h + (xs.length ? '' : ' — акций нет')); const row0 = el('div', 'km-pc-row'); row0.append(hh); box.append(row0);
     for (const x of xs) { const row = el('div', 'km-pc-row'); row.append(el('div', 'km-pc-lab', x.title)); const t = track(true);
       const left = L(x.start), w = L(x.end) - left + 100 / span; const bar = el('div', 'km-pc-bar pk-' + x.kind + (x.always ? ' always' : '') + (x.kind === 'event' && x.start === x.end ? ' ev' : ''));
-      bar.style.left = left + '%'; bar.style.width = w + '%'; bar.title = x.hotel + ' · ' + x.title + ' (' + (x.always ? 'постоянно' : pdate(x.start) + '–' + pdate(x.end)) + ') · ' + x.badge + '\n' + x.note;
+      bar.style.left = left + '%'; bar.style.width = w + '%'; bar.title = x.hotel + ' · ' + x.title + ' (' + (x.always ? 'постоянно' : pdate(x.start) + '–' + pdate(x.end)) + ') · ' + x.badge + (x.limits && x.limits.length ? '\nОграничения: ' + x.limits.join(', ') : '') + '\n' + x.note;
       if (!(x.kind === 'event' && x.start === x.end) && w > 9) bar.textContent = x.badge + ' · ' + x.title; t.append(bar);
       if (!(x.kind === 'event' && x.start === x.end) && w <= 9) { const o = el('div', 'km-pc-out', x.badge); o.style.left = (left + w) + '%'; t.append(o); }
       if (x.kind === 'event' && x.start === x.end) { const o = el('div', 'km-pc-out', x.badge); o.style.left = (left + 1) + '%'; t.append(o); }

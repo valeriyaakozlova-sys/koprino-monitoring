@@ -17,7 +17,7 @@ const yxCtx = (rates, yx) => {
   return {p, H, dates, cell, offers};
 };
 dash.calc('yx_sum', {
-  title: 'Паритет сайт / Яндекс по отелям', description: 'За даты сбора Яндекса: сколько дат Яндекс дешевле, в паритете (±1%) или дороже официального сайта, сколько дат отель закрыт на Яндексе при открытом сайте, средняя разница и акции на Яндексе.',
+  title: 'Одинаковая цена сайт / Яндекс по отелям', description: 'За даты сбора Яндекса: сколько дат Яндекс дешевле, в одинаковая ценае (±1%) или дороже официального сайта, сколько дат отель закрыт на Яндексе при открытом сайте, средняя разница и акции на Яндексе.',
   inputs: ['rates', 'yandex'],
   fn: (rates, yx) => { const c = yxCtx(rates, yx);
     return c.H.map(h => { if (NOYX.includes(h)) return {hotel: h, absent: true};
@@ -34,7 +34,7 @@ dash.calc('yx_day', {
   fn: (rates, yx) => { const c = yxCtx(rates, yx); if (!c.dates.length) return [];
     const q = dash.params(); const d = c.dates.includes(q.rs_date) ? q.rs_date : c.dates[0];
     return c.H.map((h, i) => { const x = c.cell(h, d); const y = x.y || {};
-      return {id: 'x' + i, date: d, hotel: h, absent: NOYX.includes(h), site: x.site, siteRoom: x.siteRoom, yx: x.yx, regular: y.regular || null, diff: x.diff, promos: y.promos || '', plus: y.plus || '', room: y.room || '', code: y.meal ? y.meal + '-' + (y.refundable ? 'FLEX' : 'NREF') + '-2' : '', status: x.status}; }); }
+      return {id: 'x' + i, date: d, hotel: h, absent: NOYX.includes(h), site: x.site, siteRoom: x.siteRoom, yx: x.yx, regular: y.regular || null, diff: x.diff, promos: y.promos || '', plus: y.plus || '', room: y.room || '', code: y.meal ? ({RO:'без питания',BB:'завтрак',HB:'полупансион',FB:'полный пансион',AI:'всё включено'}[y.meal] || y.meal) + ', ' + (y.refundable ? 'можно отменить' : 'без возврата') : '', status: x.status}; }); }
 });
 dash.draw('yx_shop', (el) => { const y = dash.data('yandex'); const r = y.status === 'ok' && y.data && y.data[0]; el.textContent = r ? new Date(r.shop_at).toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—'; });
 const pc = (v) => { if (v == null) return '—'; const n = Math.round(v); return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '%'; };
