@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=75a2da5ac7">
+<link rel="stylesheet" href="base.css?v=77c600a747">
 <style>
 
 
@@ -200,6 +200,56 @@
 .km-cc-pr div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
 .km-cc-pr div::before{content:"• ";color:var(--km-accent)}
 .km-cc-pr em{font-style:normal;color:var(--color-fg-muted)}
+.km-op{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.km-opt{border:1px solid var(--color-border-line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--color-panel)}
+.km-opt-top{height:5px}
+.km-opt-b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.km-opt-badge{align-self:flex-start;font-size:20px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.km-opt-t{font-weight:600;font-size:14.5px}
+.km-opt-p{font-size:12px;color:var(--color-fg-muted);display:flex;align-items:center;gap:6px}
+.km-opt-p::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor;opacity:.5}
+.km-opt-n{font-size:12.5px;line-height:1.4;color:var(--color-fg)}
+.km-opt a{font-size:12px;color:var(--km-accent);text-decoration:none;margin-top:auto}
+.km-op-h{grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-fg-muted);margin-top:4px}
+.pk-discount{--pk:#e0675a}.pk-holiday{--pk:#1f8a8a}.pk-package{--pk:#4a7fd1}.pk-longstay{--pk:#8a6bd1}.pk-personal{--pk:#8a8a8a}.pk-event{--pk:#e0b000}
+.km-opt-top{background:var(--pk)}.km-opt-badge{color:var(--pk)}
+.km-pc-leg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11.5px;color:var(--color-fg-muted);margin:4px 0 8px}
+.km-pc-leg span{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--pk);margin-left:6px}
+.km-pc{min-width:860px;position:relative;font-size:12px}
+.km-pc-row{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;min-height:24px}
+.km-pc-row.hd{position:sticky;top:0;z-index:2;background:var(--color-panel)}
+.km-pc-hotel{grid-column:1/-1;font-weight:600;padding:10px 0 4px;border-top:1px solid var(--color-border-line);display:flex;align-items:center;gap:8px}
+.km-pc-hotel i{width:10px;height:10px;border-radius:3px}
+.km-pc-hotel.own{color:var(--km-accent)}
+.km-pc-lab{padding-right:10px;color:var(--color-fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.km-pc-tr{position:relative;height:22px}
+.km-pc-band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--km-accent) 9%,transparent);pointer-events:none}
+.km-pc-today{position:absolute;top:0;bottom:0;width:2px;background:var(--color-bad);opacity:.7;pointer-events:none}
+.km-pc-bar{position:absolute;top:3px;height:16px;border-radius:5px;background:var(--pk);color:#fff;font-size:11px;line-height:16px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help;box-sizing:border-box;min-width:6px}
+.km-pc-bar.always{background:color-mix(in srgb,var(--pk) 16%,transparent);border:1.5px dashed var(--pk);color:var(--color-fg);line-height:13px}
+.km-pc-bar.ev{width:14px!important;height:14px;top:4px;padding:0;border-radius:2px;transform:translateX(-7px) rotate(45deg)}
+.km-pc-out{position:absolute;top:3px;font-size:11px;line-height:16px;white-space:nowrap;color:var(--color-fg);padding-left:6px;pointer-events:none}
+.km-pc-mon{position:absolute;top:0;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);border-left:1px solid var(--color-border-line);padding-left:4px;height:100%}
+.km-chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.km-chc{border:1px solid var(--color-border-line);border-radius:14px;overflow:hidden;background:var(--color-panel)}
+.km-chc-top{padding:10px 14px;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.km-chc-top b{font-size:14.5px}.km-chc-top span{font-size:12px;opacity:.9;white-space:nowrap}
+.km-chc ul{list-style:none;margin:0;padding:6px 14px 12px}
+.km-chc li{padding:7px 0;border-bottom:1px solid var(--color-border-line);font-size:12.5px;line-height:1.45;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.km-chc li:last-child{border-bottom:0}
+.km-chc li small{display:block;color:var(--color-fg-muted);font-size:11px}
+.km-chg-quiet{align-self:start;border:1px dashed var(--color-border-line);border-radius:14px;padding:14px;color:var(--color-fg-muted);font-size:13px;display:flex;align-items:center}
+.km-rl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.km-rl-row{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;align-items:center;gap:10px}
+.km-rl-p{font-size:12.5px;font-weight:600}
+.km-rl-tr{position:relative;height:44px;border-bottom:1px solid var(--color-border-line)}
+.km-rl-tr .ax{position:absolute;bottom:-16px;font-size:10px;color:var(--color-fg-muted);transform:translateX(-50%)}
+.km-rl-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--color-panel);cursor:help}
+.km-rl-dot.own{width:16px;height:16px;background:var(--km-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--km-accent) 30%,transparent);z-index:2}
+.km-rl-lab{position:absolute;top:-1px;font-size:10.5px;transform:translateX(-50%);white-space:nowrap;color:var(--km-accent);font-weight:600}
+.km-rl-rank{font-size:12px;color:var(--color-fg-muted);text-align:right;white-space:nowrap}
+.km-rl-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--color-fg-muted);margin-top:18px}
+.km-rl-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .km-mealbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
 .km-mealbar-l{font-size:12.5px;color:var(--color-fg-muted)}
 .km-seg .km-chip.is-on{background:var(--km-accent);border-color:var(--km-accent);color:#fff}
@@ -399,6 +449,18 @@
     <div class="km-card" id="kpi-ratings" data-embeddable><div class="km-kl">Изменения рейтингов</div><div class="km-kv" data-draw="k_ratings" data-source="week_stats" data-field="ratings">—</div><div class="km-ks">на 5 площадках, вкл. Коприно</div></div>
   </div>
 
+  <div class="km-card km-own-promos" id="own-promos-card" data-embeddable>
+    <div class="km-cal-head"><h3 class="km-h3">Акции Бухты Коприно</h3><span class="km-note" data-draw="op_checked" data-source="promos">—</span></div>
+    <p class="km-note">Что сейчас предлагает Коприно на своём сайте и в модуле бронирования — по периодам проживания.</p>
+    <div class="km-op" data-draw="own_promos" data-source="promos"></div>
+  </div>
+  <div class="km-card" id="promo-cal-card" data-embeddable>
+    <div class="km-cal-head"><h3 class="km-h3">Календарь акций рынка</h3><div class="km-chips km-seg" data-draw="pc_filter" data-source="promos" role="group" aria-label="Какие акции показывать"></div></div>
+    <p class="km-note">Акции Коприно и конкурентов по датам проживания до конца марта. Полоса — когда действует; пунктир — действует постоянно; ромб — событие. Затенены праздники. Наведите на полосу, чтобы прочитать условия.</p>
+    <div class="km-pc-leg"><span class="pk-discount"></span>скидка<span class="pk-holiday"></span>праздник / пакет на даты<span class="pk-package"></span>пакет / тариф<span class="pk-longstay"></span>длительное проживание<span class="pk-personal"></span>для отдельных гостей<span class="pk-event"></span>событие</div>
+    <div class="km-tw"><div class="km-pc" data-draw="promo_cal" data-source="promos"></div></div>
+  </div>
+
   <nav class="km-tabs" role="tablist" aria-label="Разделы">
     <button class="km-tab" role="tab" data-tab="changes" aria-selected="true">Что изменилось</button>
     <button class="km-tab" role="tab" data-tab="meals" aria-selected="false">Питание и цены</button>
@@ -413,13 +475,8 @@
     </div>
     <div class="km-card" id="changes-card" data-embeddable>
       <h3 class="km-h3">Что поменялось с прошлой проверки</h3>
-      <p class="km-note">Новое и изменённое на сайтах конкурентов. Зачёркнуто — убрали с сайта.</p>
-      <div class="km-tw">
-        <table class="km-table" data-source="changes" data-row-key="id">
-          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="kind">Что</th><th data-field="text">Акция или предложение</th></tr></thead>
-          <tbody data-draw="changes_rows"></tbody>
-        </table>
-      </div>
+      <p class="km-note">По каждому конкуренту: что появилось или поменялось на сайте и что убрали.</p>
+      <div class="km-chg" data-draw="changes_rows" data-source="changes"></div>
       <p class="km-quiet" data-draw="quiet"></p>
     </div>
   </section>
@@ -447,6 +504,11 @@
       <p class="km-note">Сколько акций и предложений все 7 конкурентов добавили и убрали к каждой проверке.</p>
       <div class="km-chart" data-draw="weekly" data-source="week_stats"></div>
       <div class="km-legend"><span><span class="km-sw" data-draw="sw0"></span>Новое или изменено</span><span><span class="km-sw" data-draw="sw1"></span>Убрано</span></div>
+    </div>
+    <div class="km-card" id="rladder-card" data-embeddable>
+      <h3 class="km-h3">Кто где по рейтингам</h3>
+      <p class="km-note">Оценки на дату проверки на каждой площадке: правее — выше. Коприно выделено, справа — его место. Одинаковые оценки стоят друг над другом; наведите на точку, чтобы увидеть отель и изменение с начала мониторинга.</p>
+      <div class="km-rl" data-draw="rladder" data-source="ratings"></div>
     </div>
     <div class="km-card" id="ratings-card" data-embeddable>
       <h3 class="km-h3">Рейтинги на дату проверки</h3>
@@ -496,9 +558,9 @@
 
 <!--/YX-->
 
-<p class="km-stamp">Обновлено 29.12.2026 22:29 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+<p class="km-stamp">Обновлено 29.12.2026 22:42 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "75a2da5ac7", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"], "yandex": ["d/yandex-00.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"], ["js/s5a.js"]]};</script>
-<script src="boot.js?v=75a2da5ac7"></script>
+<script>window.__GH__={"v": "77c600a747", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"], "yandex": ["d/yandex-00.txt"], "promos": ["d/promos-00.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"], ["js/s5a.js"]]};</script>
+<script src="boot.js?v=77c600a747"></script>
 </body></html>
