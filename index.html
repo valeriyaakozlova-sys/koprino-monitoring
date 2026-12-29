@@ -1,17 +1,356 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Конкуренты и цены · Бухта Коприно</title>
-<style>body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#faf9f6;color:#123047;display:flex;align-items:center;justify-content:center;height:100vh}
-@media (prefers-color-scheme:dark){body{background:#1f1e1c;color:#9fd3d3}}</style></head>
-<body><div id="l">Загрузка дашборда…</div>
-<script>
-(async () => {
-  try {
-    const n = 9, v = '9f4da2c4d0';
-    const ps = await Promise.all(Array.from({length: n}, (_, i) => fetch('p/' + String(i).padStart(2, '0') + '.txt?v=' + v).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })));
-    const bin = Uint8Array.from(atob(ps.join('').trim()), c => c.charCodeAt(0));
-    const html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    document.open(); document.write(html); document.close();
-  } catch (e) { document.getElementById('l').textContent = 'Не удалось загрузить дашборд: ' + e; }
-})();
-</script></body></html>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<link rel="stylesheet" href="base.css?v=09b3b72659">
+<style>
+
+
+.km,.km *{font-family:'Noto Sans',var(--font-anthropic-sans),sans-serif}
+.km{--font-anthropic-sans:'Noto Sans',sans-serif;--font-anthropic-serif:'Noto Sans',sans-serif}
+.km svg text{font-family:'Noto Sans',sans-serif}
+.km{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.km-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--cds-gap-md)}
+.km-title{font-weight:600;letter-spacing:-.01em;font-size:var(--cds-font-size-title);margin:0}
+.km-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:4px 0 0}
+.km-weekpick{display:flex;align-items:center;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.km-lede{margin:0;font-size:var(--cds-font-size-body);line-height:1.55;max-width:78ch}
+.km-ledebox{background:var(--color-panel);border:1px solid var(--color-border-line);border-left:3px solid var(--color-ok);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.km-ledebox h2{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.km-pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.km-pts li{position:relative;padding-left:16px;line-height:1.5}
+.km-pts li::before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--color-fg-muted)}
+.km-pts b{font-weight:var(--cds-font-weight-medium)}
+.km-lead1{margin:0 0 10px;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-heading);line-height:1.4}
+.km-todo{margin-top:12px;padding:10px 12px;border-radius:var(--cds-radius);background:color-mix(in srgb,var(--color-ok) 10%,transparent);line-height:1.5}
+.km-todo-h{display:block;font-size:var(--cds-font-size-caption);text-transform:uppercase;letter-spacing:.04em;color:var(--color-ok);margin-bottom:4px;font-weight:var(--cds-font-weight-medium)}
+.km-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.km-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.km-kl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.km-kv{font-weight:600;letter-spacing:-.02em;font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:4px}
+.km-ks{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.km-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--color-border-line)}
+.km-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);cursor:pointer;margin-bottom:-1px}
+.km-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.km-tab:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.km-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.km-h3{margin:0 0 4px;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.km-note{margin:0 0 var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.km-chart{position:relative;min-height:220px}
+.km-chart svg{display:block;width:100%}
+.km-chart text{font-size:11px;fill:var(--cds-text-secondary)}
+.km-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:12px;max-width:260px;z-index:2}
+.km-tw{overflow-x:auto}
+.km-table{width:100%;border-collapse:collapse;font-size:13px}
+.km-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.km-table td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top;line-height:1.45}
+.km-table td.km-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.km-hotel{font-weight:var(--cds-font-weight-medium);white-space:nowrap}
+.km-badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap;border:1px solid var(--color-border-line)}
+.km-b-new{color:var(--color-ok);border-color:var(--color-ok)}
+.km-b-del{color:var(--color-fg-muted)}
+.km-b-rat{color:var(--color-warn);border-color:var(--color-warn)}
+.km-gone{color:var(--color-fg-muted);text-decoration:line-through;text-decoration-color:var(--color-border-line)}
+.km-own td{background:color-mix(in srgb,var(--color-ok) 7%,transparent)}
+.km-changed{box-shadow:inset 3px 0 0 var(--color-warn);background:color-mix(in srgb,var(--color-warn) 12%,transparent)}
+.km-quiet{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:8px 0 0}
+.km-list{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.km-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin-bottom:var(--cds-gap-md)}
+.km-search{flex:1 1 220px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
+.km-delta-up{color:var(--color-ok)}.km-delta-down{color:var(--color-bad)}
+.km-legend{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px}
+.km-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.km-rs-grid td,.km-rs-grid th{text-align:right;white-space:nowrap}
+.km-rs-grid td:first-child,.km-rs-grid th:first-child{text-align:left}
+.km-rs-grid tr{cursor:pointer}
+.km-rs-grid tr.km-sel td{outline:2px solid var(--color-fg);outline-offset:-2px}
+.km-rs-we td:first-child{font-weight:var(--cds-font-weight-medium)}
+.km-rs-cheap{background:color-mix(in srgb,var(--color-ok) 16%,transparent)}
+.km-rs-dear{background:color-mix(in srgb,var(--color-bad) 12%,transparent)}
+.km-rs-sold{color:var(--color-fg-muted);font-style:italic}
+.km-rs-k{font-weight:var(--cds-font-weight-medium);background:color-mix(in srgb,var(--color-ok) 7%,transparent)}
+.km-rs-up{color:var(--color-bad)}.km-rs-down{color:var(--color-ok)}
+.km-rs-scroll{max-height:560px;overflow:auto}
+.km-rs-scroll thead th{position:sticky;top:0;background:var(--color-panel);z-index:1}
+@media print{.km-rs-scroll{max-height:none}}
+.km-date{flex:0 0 auto;width:auto}
+.km-reset{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);margin:0}
+.km-map summary{cursor:pointer;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:4px}
+.km-filters .km-weekpick{gap:6px}
+
+/* ---- стиль: морская палитра, лаконично ---- */
+.km{--km-navy:#123047;--km-sea:#1c6e7d;--km-accent:#1f8a8a;--km-sand:#e9dfc9;--km-r:14px}
+.km-hero{background:linear-gradient(120deg,var(--km-navy) 0%,#17455c 55%,var(--km-sea) 100%);color:#fff;border-radius:var(--km-r);padding:22px 24px;align-items:center;position:relative;overflow:hidden}
+.km-hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 28px rgba(255,255,255,.04),0 0 0 60px rgba(255,255,255,.03);pointer-events:none}
+.km-hero .km-title{color:#fff;letter-spacing:.2px}
+.km-hero .km-sub{color:rgba(255,255,255,.72)}
+.km-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--km-sand);opacity:.9;margin-bottom:4px}
+.km-hero .km-weekpick{color:rgba(255,255,255,.8);position:relative;z-index:1}
+.km-hero .dash-select{background-color:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28)}
+.km-hero .dash-select option{color:#111}
+.km-card{border-radius:var(--km-r);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -12px rgba(0,0,0,.18)}
+.km-ledebox{border-radius:var(--km-r);border-left:4px solid var(--km-accent);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.km-ledebox h2{color:var(--km-accent)}
+.km-todo{background:color-mix(in srgb,#c9a96a 14%,transparent);border-left:3px solid #c9a96a}
+.km-todo-h{color:#b8893a}
+.km-pts li::before{background:var(--km-accent)}
+.km-kpis .km-card{position:relative;overflow:hidden}
+.km-kpis .km-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--km-accent),transparent)}
+.km-kl{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.km-kv{color:var(--km-navy)}
+@media (prefers-color-scheme:dark){.km-kv{color:#9fd3d3}}
+.km-tabs{border:0;background:color-mix(in srgb,var(--color-fg) 6%,transparent);border-radius:999px;padding:4px;gap:2px;align-self:flex-start}
+.km-tab{border:0;border-radius:999px;margin:0;padding:7px 16px;font-size:13px}
+.km-tab[aria-selected="true"]{background:var(--color-bg);color:var(--color-fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.km-reset{border-radius:999px;background:transparent;border:1px solid var(--color-border-line)}
+.km-h3{font-weight:600;font-size:17px}
+.km-table th{text-transform:uppercase;letter-spacing:.05em;font-size:10.5px}
+.km-rs-k{background:color-mix(in srgb,var(--km-accent) 12%,transparent)}
+.km-own td{background:color-mix(in srgb,var(--km-accent) 8%,transparent)}
+.km-b-new{color:var(--km-accent);border-color:var(--km-accent)}
+.km-pickable{cursor:pointer;transition:transform .12s ease}
+.km-pickable:hover{transform:translateY(-1px)}
+.km-pickable:focus-visible{outline:2px solid var(--km-accent);outline-offset:2px}
+.km-pickable[aria-pressed="true"]{outline:2px solid var(--km-accent);outline-offset:-2px}
+.km-pickable u{text-decoration-color:color-mix(in srgb,var(--km-accent) 60%,transparent);text-underline-offset:3px}
+.km-pick-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.km-chips{display:flex;flex-wrap:wrap;gap:6px}
+.km-chip{appearance:none;font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);border-radius:999px;padding:5px 11px;display:inline-flex;gap:6px;align-items:baseline}
+.km-chip:hover{border-color:var(--km-accent)}
+.km-chip i{font-style:normal;color:var(--color-fg-muted);font-size:11.5px}
+.km-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--cds-gap-md)}
+.km-area{appearance:none;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:var(--km-r);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);position:relative;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.km-area::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--color-border-line)}
+.km-area:hover{border-color:color-mix(in srgb,var(--km-accent) 50%,var(--color-border-line))}
+.km-area:focus-visible{outline:2px solid var(--km-accent);outline-offset:2px}
+.km-area[aria-selected="true"]{border-color:var(--km-accent);box-shadow:0 8px 24px -16px color-mix(in srgb,var(--km-accent) 80%,transparent)}
+.km-area[aria-selected="true"]::before{background:var(--km-accent)}
+.km-area-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-fg-muted)}
+.km-area-t{font-size:20px;font-weight:600}
+.km-area-d{font-size:13px;color:var(--color-fg-muted);line-height:1.45}
+.km-area-m{display:flex;align-items:baseline;gap:10px;margin-top:6px;padding-top:10px;border-top:1px solid var(--color-border-line)}
+.km-area-v{font-size:26px;font-weight:600;color:var(--km-accent);font-variant-numeric:tabular-nums}
+.km-area-l{font-size:12px;color:var(--color-fg-muted)}
+.km-h2{margin:0 0 4px;font-size:22px;font-weight:600}
+.km-sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--cds-gap-md);padding:4px 2px}
+.km-sechead .km-note{margin:0}
+.km-area-sec{gap:var(--cds-gap-lg)}
+.km-areas-label{font-size:13px;font-weight:600;margin:4px 2px -4px}
+.km-areas-label span{font-weight:400;color:var(--color-fg-muted)}
+.km-area-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.km-area-on,.km-area-go{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.km-area-on{color:var(--km-accent);background:color-mix(in srgb,var(--km-accent) 14%,transparent)}
+.km-area-go{color:#fff;background:var(--km-accent)}
+.km-area[aria-selected="true"] .km-area-go{display:none}
+.km-area[aria-selected="false"] .km-area-on{display:none}
+.km-area[aria-selected="false"]{opacity:.78}
+.km-area[aria-selected="false"]:hover{opacity:1}
+.km-area[aria-selected="false"] .km-area-v{color:var(--color-fg-muted)}
+.km-area[aria-selected="true"]{background:color-mix(in srgb,var(--km-accent) 7%,var(--color-panel))}
+@media print{.km-tabs,.km-weekpick,.km-filters{display:none}.km-sec[hidden]{display:flex!important;break-before:page}}
+</style></head><body>
+<div id="dash-root">
+
+<div class="km" lang="ru">
+  <header class="km-head km-hero">
+    <div>
+      <div class="km-eyebrow">Парк-отель «Бухта Коприно»</div>
+      <h1 class="km-title">Конкуренты и цены</h1>
+      <p class="km-sub">7 загородных конкурентов · официальные сайты и модули бронирования · площадки рейтингов</p>
+    </div>
+  </header>
+  <div class="km-areas-label">Выберите раздел <span>· нажмите на карточку, чтобы переключиться</span></div>
+  <nav class="km-areas" role="tablist" aria-label="Разделы дашборда">
+    <button class="km-area" role="tab" data-area="prices" aria-selected="true" id="area-prices-btn">
+      <span class="km-area-top"><span class="km-area-k">Раздел 1 · ежедневно</span><span class="km-area-on">● Открыт сейчас</span><span class="km-area-go">Открыть раздел →</span></span>
+      <span class="km-area-t">Цены конкурентов</span>
+      <span class="km-area-d">Rate shopper: цены 8 отелей на 60 дней вперёд по категориям, питанию, отмене и размещению</span>
+      <span class="km-area-m"><span class="km-area-v" data-draw="area_rate" data-source="rate_headline" data-field="idx">—</span><span class="km-area-l">Коприно к медиане рынка · Стандарт, 2 взр., с завтраком</span></span>
+    </button>
+    <button class="km-area" role="tab" data-area="market" aria-selected="false" id="area-market-btn">
+      <span class="km-area-top"><span class="km-area-k">Раздел 2 · вт и пт</span><span class="km-area-on">● Открыт сейчас</span><span class="km-area-go">Открыть раздел →</span></span>
+      <span class="km-area-t">Акции и рынок</span>
+      <span class="km-area-d">Что изменилось у конкурентов: акции, Новый год и зима, питание, услуги, рейтинги, архив</span>
+      <span class="km-area-m"><span class="km-area-v" data-draw="area_market" data-source="week_stats" data-field="added">—</span><span class="km-area-l">изменений у конкурентов с прошлого замера</span></span>
+    </button>
+  </nav>
+  <section class="km-sec km-area-sec" id="prices" data-area-panel>
+    <div class="km-card" id="rs-intro" data-embeddable>
+      <h2 class="km-h2">Цены конкурентов</h2>
+      <p class="km-note">Минимальная цена за номер на 1 ночь по каждой дате заезда. Снято <span data-draw="rs_shop" data-source="rates_meta" data-field="shop_at">—</span>. <span data-draw="rs_missing" data-source="rates_meta" data-field="missing"></span>Исключены тарифы не для всех: по программам лояльности, льготные, по промокоду, для именинников.</p>
+      <div class="km-filters">
+        <label class="km-weekpick">Размещение <select class="dash-select" id="rs-occ" aria-label="Размещение"><option value="A2">2 взрослых</option><option value="A2C1">2 взрослых + ребёнок 7 лет</option><option value="A2C2">2 взрослых + 2 детей (5 и 10 лет)</option></select></label>
+        <label class="km-weekpick">Категория <select class="dash-select" id="rs-cls" aria-label="Категория номера"><option>Стандарт</option><option>Улучшенный</option><option>Семейный</option><option>Люкс/сьют</option><option>Коттедж/дом</option><option>Эконом</option><option value="any">Любая категория</option></select></label>
+        <label class="km-weekpick">Питание <select class="dash-select" id="rs-meal" aria-label="Питание"><option value="bbplus">С завтраком и выше</option><option value="any">Любое, вкл. без питания</option><option value="BB">Только завтрак (BB)</option><option value="HB">Полупансион (HB)</option><option value="FB">Полный пансион (FB)</option><option value="AI">Всё включено (AI)</option></select></label>
+        <label class="km-weekpick">Отмена <select class="dash-select" id="rs-ref" aria-label="Отмена"><option value="any">Любые условия</option><option value="yes">Только бесплатная</option></select></label>
+        <label class="km-weekpick">С <input class="km-search km-date" type="date" data-draw="rs_from" aria-label="Даты заезда с"></label>
+        <label class="km-weekpick">по <input class="km-search km-date" type="date" data-draw="rs_to" aria-label="Даты заезда по"></label>
+        <button class="km-tab km-reset" type="button" id="rs-reset">Сбросить</button>
+      </div>
+      <details class="km-map">
+        <summary>Как сопоставлены категории номеров</summary>
+        <p class="km-note">Номера каждого отеля разложены по общим категориям по названию. У Коприно «Стандарт» — номера Супериор, «Эконом» — Каюта Боцман. Скажите, если что-то нужно поправить.</p>
+        <div class="km-tw"><table class="km-table" data-source="room_map" data-row-key="id"><thead><tr><th data-field="hotel">Отель</th><th data-field="cls">Категория</th><th data-field="rooms">Номера</th></tr></thead><tbody data-draw="rs_map_rows"></tbody></table></div>
+      </details>
+    </div>
+    <div class="km-kpis" id="rs-kpis">
+      <div class="km-card" id="rs-kpi-idx" data-embeddable><div class="km-kl">Коприно к медиане рынка</div><div class="km-kv" data-draw="rs_k_idx" data-source="rate_kpi" data-field="idx">—</div><div class="km-ks">в среднем по датам периода</div></div>
+      <div class="km-card km-pickable" id="rs-kpi-dear" data-pick="dear" role="button" tabindex="0" aria-pressed="false" data-embeddable><div class="km-kl">Дат, где Коприно дороже рынка</div><div class="km-kv"><span data-draw="rs_k_dear" data-source="rate_kpi" data-field="dearer">—</span> <span class="km-ks">из <span data-draw="rs_k_n" data-source="rate_kpi" data-field="n">—</span></span></div><div class="km-ks">выше медианы конкурентов более чем на 10% · <u>показать даты</u></div></div>
+      <div class="km-card km-pickable" id="rs-kpi-cheap" data-pick="cheap" role="button" tabindex="0" aria-pressed="false" data-embeddable><div class="km-kl">Дат, где Коприно дешевле рынка</div><div class="km-kv" data-draw="rs_k_cheap" data-source="rate_kpi" data-field="cheaper">—</div><div class="km-ks">ниже медианы более чем на 10% · <u>показать даты</u></div></div>
+      <div class="km-card km-pickable" id="rs-kpi-sold" data-pick="sold" role="button" tabindex="0" aria-pressed="false" data-embeddable><div class="km-kl">Дат, где закрыт хоть один конкурент</div><div class="km-kv" data-draw="rs_k_sold" data-source="rate_kpi" data-field="comp_sold">—</div><div class="km-ks">сигнал высокого спроса · <u>показать даты</u></div></div>
+    </div>
+    <div class="km-card km-picklist" id="rs-picklist" hidden>
+      <div class="km-pick-head"><b data-draw="rs_pick_title">—</b><button class="km-reset" type="button" id="rs-pick-clear">Скрыть</button></div>
+      <div class="km-chips" data-draw="rs_pick_chips" data-source="rate_grid"></div>
+      <p class="km-note">Нажмите на дату, чтобы открыть её тарифы. Календарь ниже тоже показывает только эти даты, пока список открыт.</p>
+    </div>
+    <div class="km-card" id="rs-chart-card" data-embeddable>
+      <h3 class="km-h3">Коприно против рынка по датам заезда</h3>
+      <p class="km-note">Полоса — от самой низкой до самой высокой цены конкурентов в выбранной категории, пунктир — их медиана. Нажмите на дату, чтобы открыть её тарифы.</p>
+      <div class="km-chart" data-draw="rs_chart" data-source="rate_grid"></div>
+      <div class="km-legend"><span><span class="km-sw" data-draw="rs_sw0"></span>Бухта Коприно</span><span><span class="km-sw" style="background:var(--cds-chart-muted)"></span>Диапазон конкурентов</span></div>
+    </div>
+    <div class="km-card" id="rs-grid-card" data-embeddable>
+      <h3 class="km-h3">Календарь цен</h3>
+      <p class="km-note">Зелёным — конкурент дешевле Коприно, красным — дороже на 20% и больше. «нет мест» — продажа на 1 ночь закрыта, «—» — нет номеров этой категории или подходящего тарифа. Строка открывает тарифы на дату.</p>
+      <div class="km-tw km-rs-scroll">
+        <table class="km-table km-rs-grid" data-source="rate_grid" data-row-key="date">
+          <thead><tr><th data-field="date">Дата</th><th data-field="k">Коприно</th><th data-field="med">Медиана</th><th data-field="idx">Индекс</th><th data-field="h1">Воздвиженское</th><th data-field="h2">Пересвет</th><th data-field="h3">Яхонты</th><th data-field="h4">Романов Лес</th><th data-field="h5">Доброград</th><th data-field="h6">AZIMUT</th><th data-field="h7">Вятское 4*</th></tr></thead>
+          <tbody data-draw="rs_grid_rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="km-card" id="rs-offers-card" data-embeddable>
+      <h3 class="km-h3">Тарифы на дату</h3>
+      <div class="km-filters">
+        <label class="km-weekpick">Дата <select class="dash-select" data-draw="rs_odate" aria-label="Дата заезда" data-source="rate_grid"></select></label>
+        <label class="km-weekpick">Категория <select class="dash-select" id="rs-ocls" aria-label="Категория в таблице тарифов"><option value="all">Все категории</option><option>Стандарт</option><option>Улучшенный</option><option>Семейный</option><option>Люкс/сьют</option><option>Коттедж/дом</option><option>Эконом</option></select></label>
+      </div>
+      <p class="km-note">Для выбранного размещения: самые дешёвые тарифы каждой категории по типам питания. Яркие строки подходят под фильтры питания и отмены вверху, бледные — нет.</p>
+      <div class="km-tw">
+        <table class="km-table" data-source="rates" data-row-key="id">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="cls">Категория</th><th data-field="room">Номер</th><th data-field="rate">Тариф</th><th data-field="meal">Питание</th><th data-field="price">Цена</th><th data-field="cancel">Отмена</th><th data-field="left">Осталось</th></tr></thead>
+          <tbody data-draw="rs_offer_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="km-sec km-area-sec" id="market" data-area-panel hidden>
+    <div class="km-sechead"><div><h2 class="km-h2">Акции и рынок</h2><p class="km-note">Обзор сайтов конкурентов по вторникам и пятницам. Изменения считаются против прошлого замера.</p></div>
+      <label class="km-weekpick">Замер
+      <select class="dash-select" data-draw="week" aria-label="Замер" data-source="notes"></select>
+      </label>
+    </div>
+    <section class="km-ledebox" id="takeaway" data-embeddable>
+    <h2>Вывод замера <span data-draw="weeklabel">—</span></h2>
+    <div class="km-lede" data-draw="lede" data-source="notes" data-field="week">—</div>
+    <p class="km-lede km-note" id="lede-empty" hidden>Для этого замера вывод отдельно не записывался — смотрите изменения ниже.</p>
+    </section>
+  <div class="km-kpis" id="kpis">
+    <div class="km-card" id="kpi-new" data-embeddable><div class="km-kl">Новое или изменено</div><div class="km-kv" data-draw="k_added" data-source="week_stats" data-field="added">—</div><div class="km-ks">позиций у конкурентов с прошлого замера</div></div>
+    <div class="km-card" id="kpi-removed" data-embeddable><div class="km-kl">Убрано</div><div class="km-kv" data-draw="k_removed" data-source="week_stats" data-field="removed">—</div><div class="km-ks">акций и услуг снято с сайтов</div></div>
+    <div class="km-card" id="kpi-hotels" data-embeddable><div class="km-kl">Конкурентов с изменениями</div><div class="km-kv"><span data-draw="k_hotels" data-source="week_stats" data-field="hotels">—</span> <span class="km-ks">из 7</span></div><div class="km-ks">остальные без изменений</div></div>
+    <div class="km-card" id="kpi-ratings" data-embeddable><div class="km-kl">Изменения рейтингов</div><div class="km-kv" data-draw="k_ratings" data-source="week_stats" data-field="ratings">—</div><div class="km-ks">на 5 площадках, вкл. Коприно</div></div>
+  </div>
+
+  <nav class="km-tabs" role="tablist" aria-label="Разделы">
+    <button class="km-tab" role="tab" data-tab="changes" aria-selected="true">Что изменилось</button>
+    <button class="km-tab" role="tab" data-tab="meals" aria-selected="false">Питание и цены</button>
+    <button class="km-tab" role="tab" data-tab="dynamics" aria-selected="false">Динамика и рейтинги</button>
+    <button class="km-tab" role="tab" data-tab="archive" aria-selected="false">Архив акций</button>
+  </nav>
+  <section class="km-sec" id="changes" data-tabpanel>
+    <div class="km-card" id="heat-card" data-embeddable>
+      <h3 class="km-h3">Активность конкурентов по замерам</h3>
+      <p class="km-note">Число новых и снятых позиций на сайте конкурента. Нажмите на замер, чтобы открыть его.</p>
+      <div class="km-chart" data-draw="heat" data-source="activity"></div>
+    </div>
+    <div class="km-card" id="changes-card" data-embeddable>
+      <h3 class="km-h3">Изменения с прошлого замера</h3>
+      <p class="km-note">Сравнение с предыдущим замером. Зачёркнуто — снято с сайта.</p>
+      <div class="km-tw">
+        <table class="km-table" data-source="changes" data-row-key="id">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="kind">Что</th><th data-field="text">Позиция</th></tr></thead>
+          <tbody data-draw="changes_rows"></tbody>
+        </table>
+      </div>
+      <p class="km-quiet" data-draw="quiet"></p>
+    </div>
+  </section>
+
+  <section class="km-sec" id="meals" data-tabpanel hidden>
+    <div class="km-card" id="meals-card" data-embeddable>
+      <h3 class="km-h3">Типы питания и цены</h3>
+      <p class="km-note">Выделены ячейки, изменившиеся с прошлого замера. Цены — за 1 взрослого, по сайтам отелей.</p>
+      <div class="km-tw">
+        <table class="km-table" data-source="meals" data-row-key="id">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="bb">BB</th><th data-field="hb">HB</th><th data-field="fb">FB</th><th data-field="ai">Всё включено</th><th data-field="breakfast">Завтрак</th><th data-field="dinner">Ужин</th><th data-field="kids">Дети</th><th data-field="comment">Особенность</th></tr></thead>
+          <tbody data-draw="meals_rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="km-card" id="meals-notes" data-embeddable>
+      <h3 class="km-h3">Выводы по питанию для Коприно</h3>
+      <ul class="km-list" data-draw="meal_notes" data-source="notes" data-field="general"></ul>
+    </div>
+  </section>
+
+  <section class="km-sec" id="dynamics" data-tabpanel hidden>
+    <div class="km-card" id="weekly-card" data-embeddable>
+      <h3 class="km-h3">Сколько менялось у конкурентов</h3>
+      <p class="km-note">Новые и снятые позиции по всем 7 конкурентам в каждом замере.</p>
+      <div class="km-chart" data-draw="weekly" data-source="week_stats"></div>
+      <div class="km-legend"><span><span class="km-sw" data-draw="sw0"></span>Новое или изменено</span><span><span class="km-sw" data-draw="sw1"></span>Убрано</span></div>
+    </div>
+    <div class="km-card" id="ratings-card" data-embeddable>
+      <h3 class="km-h3">Рейтинги на выбранный замер</h3>
+      <p class="km-note">В скобках — изменение с первого замера мониторинга. «нет» — отеля нет на площадке или нет оценок.</p>
+      <div class="km-tw">
+        <table class="km-table" data-source="ratings_wide" data-row-key="hotel">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="t">Т-Путешествия</th><th data-field="o">Островок</th><th data-field="g">Google</th><th data-field="gis">2ГИС</th><th data-field="y">Яндекс</th></tr></thead>
+          <tbody data-draw="ratings_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="km-sec" id="archive" data-tabpanel hidden>
+    <div class="km-card" id="archive-card" data-embeddable>
+      <h3 class="km-h3">Архив акций и услуг</h3>
+      <p class="km-note">Каждая позиция с сайта конкурента: когда появилась, когда последний раз была на сайте и в скольких замерах встречалась. Позиция считается той же, пока не меняется её текст.</p>
+      <div class="km-filters">
+        <input class="km-search" type="search" id="arch-q" placeholder="Поиск: «всё включено», «дети», «рассрочка»…" aria-label="Поиск по тексту">
+        <select class="dash-select" id="arch-hotel" aria-label="Отель"><option value="">Все отели</option><option>Воздвиженское</option><option>Пересвет</option><option>Яхонты Ногинск</option><option>Романов Лес</option><option>Доброград Grand</option><option>AZIMUT Переславль</option><option>Вятское 4*</option></select>
+        <select class="dash-select" id="arch-sec" aria-label="Раздел"><option value="">Все разделы</option><option>Акции осень–декабрь</option><option>Новый год</option><option>Зима</option><option>Питомцы</option><option>Дети</option><option>Завтрак</option><option>Питание</option><option>Доп. услуги</option></select>
+        <select class="dash-select" id="arch-st" aria-label="Статус"><option value="">Действующие и ушедшие</option><option value="действует">Только действующие</option><option value="ушла">Только ушедшие</option></select>
+      </div>
+      <p class="km-note" data-draw="arch_count">—</p>
+      <div class="km-tw">
+        <table class="km-table" data-source="offers" data-row-key="id">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="text">Позиция</th><th data-field="first">Впервые</th><th data-field="last">Последний раз</th><th data-field="weeks">Замеров</th><th data-field="status">Статус</th></tr></thead>
+          <tbody data-draw="offers_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  </section>
+
+
+
+</div>
+
+
+
+
+
+
+
+
+<p class="km-stamp">Обновлено 29.12.2026 20:23 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+</div>
+<div id="km-loading">Загрузка данных…</div>
+<script>window.__GH__={"v": "09b3b72659", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
+<script src="boot.js?v=09b3b72659"></script>
+</body></html>
