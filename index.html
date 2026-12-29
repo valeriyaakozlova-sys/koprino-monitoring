@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=d506fc773a">
+<link rel="stylesheet" href="base.css?v=820970e9d0">
 <style>
 
 
@@ -150,6 +150,8 @@
 .km-yx-tag{font-size:11.5px;color:var(--color-fg-muted);border:1px dashed var(--color-border-line);border-radius:999px;padding:3px 10px}
 .km-yxs td:nth-child(n+2):nth-child(-n+7),.km-yxs th:nth-child(n+2):nth-child(-n+7),.km-yxd td:nth-child(n+2):nth-child(-n+5),.km-yxd th:nth-child(n+2):nth-child(-n+5){text-align:right;white-space:nowrap}
 .km-yxd s{color:var(--color-fg-muted)}.km-yx-small{display:block;font-size:11.5px;color:var(--color-fg-muted)}
+.km-jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 12px}.km-jump-l{font-size:12.5px;color:var(--color-fg-muted);margin-right:2px}
+.km-jump-yx{border-color:#e0b000}
 .km-mealbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
 .km-mealbar-l{font-size:12.5px;color:var(--color-fg-muted)}
 .km-seg .km-chip.is-on{background:var(--km-accent);border-color:var(--km-accent);color:#fff}
@@ -230,6 +232,7 @@
         <div class="km-tw"><table class="km-table" data-source="room_map" data-row-key="id"><thead><tr><th data-field="hotel">Отель</th><th data-field="cls">Категория</th><th data-field="rooms">Номера</th></tr></thead><tbody data-draw="rs_map_rows"></tbody></table></div>
       </details>
     </div>
+    <nav class="km-jump" aria-label="Перейти к блоку"><span class="km-jump-l">Перейти:</span><button type="button" class="km-chip" data-jump="rs-month-card">Календарь месяца</button><button type="button" class="km-chip" data-jump="rs-day-card">Разбор дня</button><button type="button" class="km-chip" data-jump="rs-chart-card">График</button><button type="button" class="km-chip" data-jump="rs-grid-card">Календарь цен</button><button type="button" class="km-chip" data-jump="rs-offers-card">Тарифы на дату</button></nav>
     <div class="km-kpis" id="rs-kpis">
       <div class="km-card" id="rs-kpi-idx" data-embeddable><div class="km-kl">Коприно к медиане рынка</div><div class="km-kv" data-draw="rs_k_idx" data-source="rate_kpi" data-field="idx">—</div><div class="km-ks">в среднем по датам периода</div></div>
       <div class="km-card km-pickable" id="rs-kpi-dear" data-pick="dear" role="button" tabindex="0" aria-pressed="false" data-embeddable><div class="km-kl">Дат, где Коприно дороже рынка</div><div class="km-kv"><span data-draw="rs_k_dear" data-source="rate_kpi" data-field="dearer">—</span> <span class="km-ks">из <span data-draw="rs_k_n" data-source="rate_kpi" data-field="n">—</span></span></div><div class="km-ks">выше медианы конкурентов более чем на 10% · <u>показать даты</u></div></div>
@@ -403,9 +406,10 @@
 
 
 
-<p class="km-stamp">Обновлено 29.12.2026 21:43 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+
+<p class="km-stamp">Обновлено 29.12.2026 21:47 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "d506fc773a", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
-<script src="boot.js?v=d506fc773a"></script>
+<script>window.__GH__={"v": "820970e9d0", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"]]};</script>
+<script src="boot.js?v=820970e9d0"></script>
 </body></html>
