@@ -2,7 +2,7 @@
 window.RS = {
   H: ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'],
   CLS: ['Стандарт','Улучшенный','Семейный','Люкс/сьют','Коттедж/дом','Эконом','Другое'],
-  p: () => { const q = dash.params(); return {occ: q.rs_occ || 'A2', cls: q.rs_cls || 'Стандарт', meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any', from: q.rs_from || '', to: q.rs_to || '', date: q.rs_date || '', ocls: q.rs_ocls || 'all'}; },
+  p: () => { const q = dash.params(); return {occ: q.rs_occ || 'A2', cls: q.rs_cls || 'Стандарт', meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any', from: q.rs_from || '', to: q.rs_to || '', date: q.rs_date || '', ocls: q.rs_ocls || 'all', omeal: q.rs_omeal || 'all'}; },
   okMeal: (r, p) => p.meal === 'any' || (p.meal === 'bbplus' ? r.meal !== 'RO' : r.meal === p.meal),
   money: (v) => v == null ? '—' : Math.round(v).toLocaleString('ru-RU'),
   dlabel: (d) => d.slice(8,10) + '.' + d.slice(5,7) + ' ' + ['вс','пн','вт','ср','чт','пт','сб'][new Date(d + 'T00:00:00Z').getUTCDay()],
@@ -53,7 +53,7 @@ dash.calc('room_map', {
 [['rs-occ','rs_occ'],['rs-cls','rs_cls'],['rs-meal','rs_meal'],['rs-ref','rs_ref'],['rs-ocls','rs_ocls']].forEach(([id, k]) => {
   document.querySelectorAll('#' + id).forEach(el => el.addEventListener('change', () => dash.setParams({[k]: el.value})));
 });
-document.querySelectorAll('#rs-reset').forEach(b => b.addEventListener('click', () => dash.setParams({rs_occ: null, rs_cls: null, rs_meal: null, rs_ref: null, rs_from: null, rs_to: null, rs_date: null, rs_ocls: null, rs_pick: null})));
+document.querySelectorAll('#rs-reset').forEach(b => b.addEventListener('click', () => dash.setParams({rs_occ: null, rs_cls: null, rs_meal: null, rs_ref: null, rs_from: null, rs_to: null, rs_date: null, rs_ocls: null, rs_omeal: null, rs_month: null, rs_pick: null})));
 dash.onData(() => { const p = RS.p();
   [['#rs-occ', p.occ], ['#rs-cls', p.cls], ['#rs-meal', p.meal], ['#rs-ref', p.ref], ['#rs-ocls', p.ocls]].forEach(([sel, v]) => document.querySelectorAll(sel).forEach(el => { if (document.activeElement !== el) el.value = v; })); });
 dash.draw('rs_shop', (el) => { const m = dash.data('rates_meta');
@@ -95,7 +95,7 @@ dash.draw('rs_pick_chips', (el) => {
     if (pick === 'sold') { const H = ['','Воздвиженское','Пересвет','Яхонты','Романов Лес','Доброград','AZIMUT','Вятское']; i.textContent = [1,2,3,4,5,6,7].filter(k => r['s_h' + k]).map(k => H[k]).join(', '); }
     else i.textContent = (r.idx > 0 ? '+' : '−') + Math.abs(Math.round(r.idx)) + '% · ' + RS.money(r.k);
     b.append(d, i);
-    b.addEventListener('click', () => { dash.setParams({rs_date: r.date}); document.querySelectorAll('#rs-offers-card').forEach(c => c.scrollIntoView({behavior: 'smooth', block: 'start'})); });
+    b.addEventListener('click', () => { dash.setParams({rs_date: r.date, rs_month: null}); document.querySelectorAll('#rs-offers-card').forEach(c => c.scrollIntoView({behavior: 'smooth', block: 'start'})); });
     el.append(b);
   }
 });
@@ -152,7 +152,7 @@ dash.draw('rs_chart', {
     svg.append('g').selectAll('circle').data(rows.filter(r => r.k != null)).join('circle').attr('cx', r => x(pd(r.date))).attr('cy', r => y(r.k)).attr('r', r => r.date === sel ? 5 : 2.5).style('fill', '#1f8a8a');
     const step = rows.length > 1 ? (W - m.l - m.r) / (rows.length - 1) : 40;
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', r => x(pd(r.date)) - step / 2).attr('width', step).attr('y', m.t).attr('height', Hh - m.b - m.t).style('fill', 'transparent').style('cursor', 'pointer')
-      .on('click', (e, r) => dash.setParams({rs_date: r.date}))
+      .on('click', (e, r) => dash.setParams({rs_date: r.date, rs_month: null}))
       .on('mousemove', (e, r) => { const b = el.getBoundingClientRect(); tip.hidden = false; tip.replaceChildren();
         const t1 = document.createElement('b'); t1.textContent = RS.dlabel(r.date);
         const t2 = document.createElement('div'); t2.textContent = 'Коприно: ' + (r.k != null ? RS.money(r.k) : (r.s_k ? 'нет мест' : '—'));
@@ -170,7 +170,7 @@ dash.draw('rs_grid_rows', (tb) => {
   for (const r of g.data.filter(x => !pick || RS.pickOk(x, pick))) {
     const tr = tb.insertRow(); tr.dataset.key = r.date; const dow = new Date(r.date + 'T00:00:00Z').getUTCDay();
     tr.className = (dow === 5 || dow === 6 ? 'km-rs-we ' : '') + (r.date === sel ? 'km-sel' : '');
-    tr.addEventListener('click', () => dash.setParams({rs_date: r.date}));
+    tr.addEventListener('click', () => dash.setParams({rs_date: r.date, rs_month: null}));
     tr.insertCell().textContent = RS.dlabel(r.date);
     const k = tr.insertCell(); k.className = 'km-num km-rs-k'; k.textContent = r.k != null ? RS.money(r.k) : (r.s_k ? 'нет мест' : '—');
     const md = tr.insertCell(); md.className = 'km-num'; md.textContent = RS.money(r.med);
@@ -185,27 +185,127 @@ dash.draw('rs_odate', (sel) => {
   const g = dash.data('rate_grid'); const ds = g.status === 'ok' && g.data ? g.data.map(r => r.date) : [];
   sel.replaceChildren(...ds.map(d => new Option(RS.dlabel(d) + '.' + d.slice(0, 4), d)));
   const p = RS.p(); sel.value = ds.includes(p.date) ? p.date : (ds[0] || '');
-  sel.onchange = () => dash.setParams({rs_date: sel.value});
+  sel.onchange = () => dash.setParams({rs_date: sel.value, rs_month: null});
+});
+RS.code = (x) => (x.meal || '—') + '-' + (x.refundable ? 'FLEX' : 'NREF') + '-' + ({A2: '2', A2C1: '2+1', A2C2: '2+2'}[x.occ] || x.occ);
+RS.sign = (v, unit) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + (unit === '%' ? Math.abs(Math.round(v)) + '%' : Math.abs(Math.round(v)).toLocaleString('ru-RU'));
+dash.calc('rate_day', {
+  title: 'Разбор дня', description: 'Для выбранной даты заезда: самый дешёвый подходящий тариф каждого отеля по фильтрам вверху, разница с Коприно и изменение минимальной цены с прошлого замера.',
+  inputs: ['rates', 'rate_grid', 'rate_history'],
+  fn: (rates, grid, hist) => {
+    const q = dash.params(); const p = {occ: q.rs_occ || 'A2', cls: q.rs_cls || 'Стандарт', meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any'};
+    if (!grid || !grid.length) return [];
+    const d = grid.some(r => r.date === q.rs_date) ? q.rs_date : grid[0].date;
+    const H = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
+    const mealOk = (r) => p.meal === 'any' || (p.meal === 'bbplus' ? r.meal !== 'RO' : r.meal === p.meal);
+    const shops = [...new Set((hist || []).map(h => h.shop))].sort(); const cur = shops[shops.length - 1], prev = shops[shops.length - 2];
+    const hm = (shop, h) => { const x = (hist || []).find(z => z.shop === shop && z.hotel === h && z.date === d && z.occ === p.occ); if (!x) return null; return p.ref === 'yes' ? x.min_ref : (p.meal === 'any' ? x.min_any : x.min_bb); };
+    const out = H.map((h, i) => {
+      const xs = rates.filter(r => r.hotel === h && r.date === d && r.occ === p.occ);
+      const sold = xs.some(r => r.sold); const ok = xs.filter(r => !r.sold && mealOk(r) && (p.ref !== 'yes' || r.refundable));
+      const exact = ok.filter(r => p.cls === 'any' || r.cls === p.cls);
+      const pool = exact.length ? exact : ok; const best = pool.length ? pool.reduce((a, b) => (b.price < a.price ? b : a)) : null;
+      const a = prev ? hm(cur, h) : null, b = prev ? hm(prev, h) : null;
+      return {id: 'd' + i, date: d, hotel: h, own: i === 0, sold: sold && !best, price: best ? best.price : null,
+        code: best ? RS.code(best) : '', room: best ? best.room : '', rate: best ? best.rate : '', cls: best ? best.cls : '',
+        sub: !!best && (!exact.length || /по прайсу сайта/.test(best.rate || '')), subwhy: !best ? '' : (!exact.length ? 'другая категория: ' + best.cls : (/по прайсу сайта/.test(best.rate || '') ? 'доплата за ребёнка по прайсу сайта' : '')),
+        dyn: a != null && b != null ? a - b : null};
+    });
+    const k = out[0].price; out.forEach(r => { r.diff = r.price != null && k != null && !r.own ? r.price - k : null; });
+    return out.sort((x, y) => (x.price == null) - (y.price == null) || (x.price || 0) - (y.price || 0));
+  }
+});
+dash.draw('rs_month_tabs', (box) => {
+  const g = dash.data('rate_grid'); box.replaceChildren(); if (g.status !== 'ok' || !g.data || !g.data.length) return;
+  const ms = [...new Set(g.data.map(r => r.date.slice(0, 7)))]; const sd = g.data.some(r => r.date === RS.p().date) ? RS.p().date : g.data[0].date; const cur = ms.includes(dash.params().rs_month) ? dash.params().rs_month : sd.slice(0, 7);
+  const NM = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  for (const m of ms) { const b = document.createElement('button'); b.type = 'button'; b.className = 'km-chip' + (m === cur ? ' is-on' : ''); b.setAttribute('aria-pressed', String(m === cur));
+    b.textContent = NM[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); b.addEventListener('click', () => dash.setParams({rs_month: m})); box.append(b); }
+});
+dash.draw('rs_month', (box) => {
+  const g = dash.data('rate_grid'); box.replaceChildren();
+  if (g.status === 'error') { box.textContent = 'Не удалось загрузить цены.'; return; }
+  if (g.status !== 'ok' || !g.data || !g.data.length) return;
+  const ms = [...new Set(g.data.map(r => r.date.slice(0, 7)))]; const sd = g.data.some(r => r.date === RS.p().date) ? RS.p().date : g.data[0].date; const m = ms.includes(dash.params().rs_month) ? dash.params().rs_month : sd.slice(0, 7);
+  const by = new Map(g.data.map(r => [r.date, r])); const sel = g.data.some(r => r.date === RS.p().date) ? RS.p().date : g.data[0].date; const pick = dash.params().rs_pick;
+  const first = new Date(m + '-01T00:00:00Z'); const lead = (first.getUTCDay() + 6) % 7; const days = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+  for (let i = 0; i < lead; i++) { const e = document.createElement('div'); e.className = 'km-cday is-empty'; box.append(e); }
+  for (let n = 1; n <= days; n++) {
+    const d = m + '-' + String(n).padStart(2, '0'); const r = by.get(d);
+    const c = document.createElement(r ? 'button' : 'div'); c.className = 'km-cday' + (r ? '' : ' is-dim') + (d === sel ? ' is-sel' : '') + (r && pick && !RS.pickOk(r, pick) ? ' is-dim' : '');
+    const hd = document.createElement('div'); hd.className = 'km-cday-d'; const b = document.createElement('b'); b.textContent = String(n); hd.append(b);
+    if (r && r.comp_sold) { const dot = document.createElement('span'); dot.className = 'km-cday-dot'; dot.textContent = '●'; dot.title = 'Закрыт хотя бы один конкурент'; hd.append(dot); }
+    c.append(hd);
+    if (r) { c.type = 'button'; c.setAttribute('aria-label', RS.dlabel(d));
+      const pr = document.createElement('div'); pr.className = 'km-cday-p' + (r.k == null ? ' is-na' : ''); pr.textContent = r.k != null ? RS.money(r.k) : (r.s_k ? 'нет мест' : 'нет тарифа'); c.append(pr);
+      const mm = document.createElement('div'); mm.className = 'km-cday-m'; mm.append('рынок ' + RS.money(r.med) + ' ');
+      if (r.idx != null) { const s = document.createElement('span'); s.className = r.idx > 10 ? 'km-rs-up' : r.idx < -10 ? 'km-rs-down' : ''; s.textContent = RS.sign(r.idx, '%'); mm.append(s); }
+      c.append(mm);
+      const bar = document.createElement('div'); bar.className = 'km-cday-bar';
+      if (r.k != null && r.cmin != null) { const i = document.createElement('i'); const span = r.cmax - r.cmin; const pos = span > 0 ? (r.k - r.cmin) / span : 0.5; i.style.left = Math.max(0, Math.min(1, pos)) * 100 + '%'; bar.append(i); }
+      c.append(bar); c.addEventListener('click', () => dash.setParams({rs_date: d})); }
+    box.append(c);
+  }
+});
+dash.draw('rs_day_title', (el) => { const r = dash.data('rate_day'); el.textContent = r.status === 'ok' && r.data && r.data.length ? 'Разбор дня — ' + RS.dfull(r.data[0].date) + ', ' + ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][new Date(r.data[0].date + 'T00:00:00Z').getUTCDay()] : 'Разбор дня'; });
+dash.draw('rs_day_kpi', (box) => {
+  const r = dash.data('rate_day'); box.replaceChildren(); if (r.status !== 'ok' || !r.data || !r.data.length) return;
+  const own = r.data.find(x => x.own); const real = (x) => x.price != null && !(x.sub && x.subwhy.startsWith('другая')); const comp = r.data.filter(x => !x.own && real(x)).map(x => x.price).sort((a, b) => a - b);
+  const med = comp.length ? (comp.length % 2 ? comp[(comp.length - 1) / 2] : (comp[comp.length / 2 - 1] + comp[comp.length / 2]) / 2) : null;
+  const priced = r.data.filter(real); const rank = own.price != null ? priced.findIndex(x => x.own) + 1 : null;
+  const closed = r.data.filter(x => !x.own && x.sold).length;
+  const add = (lab, val, sub, cls) => { const d = document.createElement('div'); d.className = 'km-dk'; const s = document.createElement('span'); s.textContent = lab; const b = document.createElement('b'); b.textContent = val; d.append(s, b); if (sub) { const e = document.createElement('em'); e.textContent = sub; if (cls) e.className = cls; d.append(e); } box.append(d); };
+  add('Коприно', own.price != null ? RS.money(own.price) : (own.sold ? 'нет мест' : '—'), own.dyn != null ? RS.sign(own.dyn) + ' к прошлому замеру' : 'динамика — со 2-го замера', own.dyn > 0 ? 'km-rs-up' : own.dyn < 0 ? 'km-rs-down' : '');
+  const ix = own.price != null && med ? (own.price / med - 1) * 100 : null;
+  add('Медиана конкурентов', RS.money(med), ix == null ? '' : 'Коприно ' + RS.sign(ix, '%'), ix > 10 ? 'km-rs-up' : ix < -10 ? 'km-rs-down' : '');
+  add('Диапазон рынка', comp.length ? RS.money(comp[0]) + '–' + RS.money(comp[comp.length - 1]) : '—', comp.length + ' из 7 с ценой в этой категории');
+  add('Место Коприно по цене', rank ? rank + ' из ' + priced.length : '—', '1 — самый дешёвый');
+  add('Закрыты продажи', String(closed), closed ? 'конкурентов без мест на 1 ночь' : 'все конкуренты продают', closed ? 'km-rs-up' : '');
+});
+dash.draw('rs_day_rows', (tb) => {
+  const r = dash.data('rate_day'); tb.replaceChildren();
+  if (r.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.textContent = 'Не удалось посчитать.'; return; }
+  if (r.status !== 'ok' || !r.data) return;
+  for (const x of r.data) { const tr = tb.insertRow(); tr.dataset.key = x.id; if (x.own) tr.className = 'km-own';
+    const h = tr.insertCell(); h.className = 'km-hotel'; h.textContent = x.own ? 'Бухта Коприно (мы)' : x.hotel;
+    if (x.price == null) { const td = tr.insertCell(); td.colSpan = 5; td.className = 'km-rs-sold'; td.textContent = x.sold ? 'нет мест на 1 ночь' : 'нет тарифа под фильтры'; continue; }
+    const c = tr.insertCell(); c.className = 'km-code'; c.textContent = x.code; c.title = x.rate;
+    const pr = tr.insertCell(); pr.className = 'km-num'; pr.textContent = RS.money(x.price); if (x.sub) { const s = document.createElement('sup'); s.textContent = '*'; s.title = x.subwhy; pr.append(s); }
+    const df = tr.insertCell(); df.className = 'km-num ' + (x.diff > 0 ? 'km-rs-up' : x.diff < 0 ? 'km-rs-down' : ''); df.textContent = x.own ? '0' : RS.sign(x.diff);
+    const dy = tr.insertCell(); dy.className = 'km-num ' + (x.dyn > 0 ? 'km-rs-up' : x.dyn < 0 ? 'km-rs-down' : ''); dy.textContent = x.dyn == null ? '—' : RS.sign(x.dyn);
+    tr.insertCell().textContent = x.room + (x.sub && x.subwhy.startsWith('другая') ? ' (' + x.cls + ')' : ''); }
+});
+const RS_MEAL = {RO: 'Без питания', BB: 'Завтрак', HB: 'Полупансион', FB: 'Полный пансион', AI: 'Всё включено'};
+dash.draw('rs_omeal_chips', (box) => {
+  const r = dash.data('rates'), g = dash.data('rate_grid'); box.replaceChildren();
+  if (r.status !== 'ok' || g.status !== 'ok' || !g.data || !g.data.length) return;
+  const p = RS.p(); const d = g.data.some(x => x.date === p.date) ? p.date : g.data[0].date;
+  const cnt = {all: 0}; for (const x of r.data) { if (x.sold || x.occ !== p.occ || x.date !== d || (p.ocls !== 'all' && x.cls !== p.ocls)) continue; cnt.all++; cnt[x.meal] = (cnt[x.meal] || 0) + 1; }
+  for (const [k, lab] of [['all', 'Все'], ['RO', 'Без питания'], ['BB', 'Завтрак'], ['HB', 'Полупансион'], ['FB', 'Полный пансион'], ['AI', 'Всё включено']]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'km-chip' + (p.omeal === k ? ' is-on' : '');
+    b.setAttribute('aria-pressed', String(p.omeal === k)); b.disabled = k !== 'all' && !cnt[k] && p.omeal !== k;
+    b.append(lab + ' '); const i = document.createElement('i'); i.textContent = String(cnt[k] || 0); b.append(i);
+    b.addEventListener('click', () => dash.setParams({rs_omeal: k === 'all' ? null : k})); box.append(b); }
 });
 dash.draw('rs_offer_rows', (tb) => {
   const r = dash.data('rates'), g = dash.data('rate_grid'); tb.replaceChildren();
   if (r.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Не удалось загрузить тарифы.'; return; }
   if (r.status !== 'ok' || g.status !== 'ok' || !g.data || !g.data.length) return;
   const p = RS.p(); const d = g.data.some(x => x.date === p.date) ? p.date : g.data[0].date;
-  const xs = r.data.filter(x => x.occ === p.occ && x.date === d && (x.sold || p.ocls === 'all' || x.cls === p.ocls))
+  const xs = r.data.filter(x => x.occ === p.occ && x.date === d && (x.sold || ((p.ocls === 'all' || x.cls === p.ocls) && (p.omeal === 'all' || x.meal === p.omeal))))
     .sort((a, b) => RS.H.indexOf(a.hotel) - RS.H.indexOf(b.hotel) || (a.sold - b.sold) || (RS.CLS.indexOf(a.cls) - RS.CLS.indexOf(b.cls)) || (a.price - b.price));
   let prev = null;
   for (const x of xs) {
     const tr = tb.insertRow(); tr.dataset.key = x.id; if (x.hotel === 'Бухта Коприно') tr.className = 'km-own';
     const h = tr.insertCell(); h.className = 'km-hotel'; h.textContent = x.hotel === prev ? '' : x.hotel; prev = x.hotel;
     if (x.sold) { const td = tr.insertCell(); td.colSpan = 7; td.className = 'km-rs-sold'; td.textContent = 'нет мест на 1 ночь'; continue; }
-    tr.insertCell().textContent = x.cls; tr.insertCell().textContent = x.room; tr.insertCell().textContent = x.rate; tr.insertCell().textContent = x.meal;
+    tr.insertCell().textContent = x.cls; tr.insertCell().textContent = x.room; tr.insertCell().textContent = x.rate; const mc = tr.insertCell(); mc.textContent = RS_MEAL[x.meal] || x.meal || '—'; mc.title = x.meal || '';
     const pr = tr.insertCell(); pr.className = 'km-num'; pr.textContent = RS.money(x.price);
     const c = tr.insertCell(); c.textContent = x.refundable ? 'бесплатная' : 'со штрафом'; c.title = x.cancel || '';
     const l = tr.insertCell(); l.className = 'km-num'; l.textContent = x.left == null ? '' : String(x.left);
     if (!(RS.okMeal(x, p) && (p.ref !== 'yes' || x.refundable) && (p.cls === 'any' || x.cls === p.cls))) tr.style.opacity = '0.45';
   }
-  if (!xs.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Нет тарифов для этой даты и категории.'; }
+  if (!xs.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Нет тарифов для этой даты, категории и питания.'; }
 });
 dash.draw('rs_map_rows', (tb) => { const m = dash.data('room_map'); tb.replaceChildren();
   if (m.status !== 'ok' || !m.data) return;
