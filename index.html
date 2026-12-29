@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=fa7c2f28c1">
+<link rel="stylesheet" href="base.css?v=a269b05d70">
 <style>
 
 
@@ -199,7 +199,7 @@
       <span class="km-area-top"><span class="km-area-k">Раздел 1 · ежедневно</span><span class="km-area-on">● Открыт сейчас</span><span class="km-area-go">Открыть раздел →</span></span>
       <span class="km-area-t">Цены конкурентов</span>
       <span class="km-area-d">Rate shopper: цены 8 отелей на 60 дней вперёд по категориям, питанию, отмене и размещению</span>
-      <span class="km-area-m"><span class="km-area-v" data-draw="area_rate" data-source="rate_headline" data-field="idx">—</span><span class="km-area-l">Коприно к медиане рынка · Стандарт, 2 взр., с завтраком</span></span>
+      <span class="km-area-m"><span class="km-area-v" data-draw="area_rate" data-source="rate_headline" data-field="idx">—</span><span class="km-area-l">Коприно к медиане рынка · Супериор против Стандарта, 2 взр., с завтраком</span></span>
     </button>
     <button class="km-area" role="tab" data-area="market" aria-selected="false" id="area-market-btn">
       <span class="km-area-top"><span class="km-area-k">Раздел 2 · вт и пт</span><span class="km-area-on">● Открыт сейчас</span><span class="km-area-go">Открыть раздел →</span></span>
@@ -214,7 +214,7 @@
       <p class="km-note">Минимальная цена за номер на 1 ночь по каждой дате заезда. Снято <span data-draw="rs_shop" data-source="rates_meta" data-field="shop_at">—</span>. <span data-draw="rs_missing" data-source="rates_meta" data-field="missing"></span>Исключены тарифы не для всех: по программам лояльности, льготные, по промокоду, для именинников.</p>
       <div class="km-filters">
         <label class="km-weekpick">Размещение <select class="dash-select" id="rs-occ" aria-label="Размещение"><option value="A2">2 взрослых</option><option value="A2C1">2 взрослых + ребёнок 7 лет</option><option value="A2C2">2 взрослых + 2 детей (5 и 10 лет)</option></select></label>
-        <label class="km-weekpick">Категория <select class="dash-select" id="rs-cls" aria-label="Категория номера"><option>Стандарт</option><option>Улучшенный</option><option>Семейный</option><option>Люкс/сьют</option><option>Коттедж/дом</option><option>Эконом</option><option value="any">Любая категория</option></select></label>
+        <label class="km-weekpick">Номер Коприно <select class="dash-select" id="rs-cls" aria-label="Номер Коприно"><option>Супериор</option><option>Премиум</option><option>Премиум с террасой</option><option>Каюта Боцман</option><option>Каюта Мичман</option><option>Каюта Капитан</option><option>Полулюкс</option><option>Люкс</option><option value="Коттедж">Коттеджи</option><option value="any">Любой номер</option></select></label>
         <label class="km-weekpick">Питание <select class="dash-select" id="rs-meal" aria-label="Питание"><option value="bbplus">С завтраком и выше</option><option value="any">Любое, вкл. без питания</option><option value="BB">Только завтрак (BB)</option><option value="HB">Полупансион (HB)</option><option value="FB">Полный пансион (FB)</option><option value="AI">Всё включено (AI)</option></select></label>
         <label class="km-weekpick">Отмена <select class="dash-select" id="rs-ref" aria-label="Отмена"><option value="any">Любые условия</option><option value="yes">Только бесплатная</option></select></label>
         <label class="km-weekpick">С <input class="km-search km-date" type="date" data-draw="rs_from" aria-label="Даты заезда с"></label>
@@ -223,7 +223,7 @@
       </div>
       <details class="km-map">
         <summary>Как сопоставлены категории номеров</summary>
-        <p class="km-note">Номера каждого отеля разложены по общим категориям по названию. У Коприно «Стандарт» — номера Супериор, «Эконом» — Каюта Боцман. Скажите, если что-то нужно поправить.</p>
+        <p class="km-note">Выбираете номер Коприно — у конкурентов берутся сопоставимые номера: Супериор ≈ Стандарт; Премиум, Премиум с террасой, Каюты Мичман и Капитан ≈ Улучшенный; Каюта Боцман ≈ Эконом; Полулюкс и Люкс ≈ Люкс/сьют; Коттеджи ≈ Коттедж/дом. Виды из окна (лес/река) и тип кровати внутри номера Коприно объединены, коттеджи — одной группой. Ниже — какие номера куда отнесены; скажите, если что-то поправить.</p>
         <div class="km-tw"><table class="km-table" data-source="room_map" data-row-key="id"><thead><tr><th data-field="hotel">Отель</th><th data-field="cls">Категория</th><th data-field="rooms">Номера</th></tr></thead><tbody data-draw="rs_map_rows"></tbody></table></div>
       </details>
     </div>
@@ -400,9 +400,9 @@
 
 
 
-<p class="km-stamp">Обновлено 29.12.2026 21:12 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+<p class="km-stamp">Обновлено 29.12.2026 21:21 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "fa7c2f28c1", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
-<script src="boot.js?v=fa7c2f28c1"></script>
+<script>window.__GH__={"v": "a269b05d70", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
+<script src="boot.js?v=a269b05d70"></script>
 </body></html>
