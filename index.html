@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конкуренты и цены · Бухта Коприно</title>
+<style>body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#faf9f6;color:#123047;display:flex;align-items:center;justify-content:center;height:100vh}
+@media (prefers-color-scheme:dark){body{background:#1f1e1c;color:#9fd3d3}}</style></head>
+<body><div id="l">Загрузка дашборда…</div>
+<script>
+(async () => {
+  try {
+    const n = 9, v = '9f4da2c4d0';
+    const ps = await Promise.all(Array.from({length: n}, (_, i) => fetch('p/' + String(i).padStart(2, '0') + '.txt?v=' + v).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })));
+    const bin = Uint8Array.from(atob(ps.join('').trim()), c => c.charCodeAt(0));
+    const html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open(); document.write(html); document.close();
+  } catch (e) { document.getElementById('l').textContent = 'Не удалось загрузить дашборд: ' + e; }
+})();
+</script></body></html>
