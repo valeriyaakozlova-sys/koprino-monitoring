@@ -317,28 +317,6 @@ dash.draw('rs_pulse', (box) => {
   if (yk) tile('Коприно на Яндексе', VZ.pc(yk.avg), yk.closed ? 'закрыт на Яндексе ' + yk.closed + ' дн. при открытом сайте' : 'к цене своего сайта', yk.closed || yk.avg < -1 ? 'km-rs-up' : '', null);
   else tile('Закрытые конкуренты', String(closed.slice(0, 14).reduce((s, v) => s + v, 0)), 'отель-дат без мест в ближайшие 14 дней', '', closed, '#8a6bd1');
 });
-dash.draw('rs_feed', (box) => {
-  const h = dash.data('rate_history'), ch = dash.data('changes'), yd = dash.data('yandex'); box.replaceChildren();
-  const ev = []; let shopD = '';
-  if (h.status === 'ok' && h.data) {
-    const shops = [...new Set(h.data.map(x => x.shop))].sort(); const cur = shops[shops.length - 1], prev = shops[shops.length - 2]; shopD = cur || '';
-    if (prev) { const P = new Map(h.data.filter(x => x.shop === prev && x.occ === 'A2').map(x => [x.hotel + '|' + x.date, x]));
-      for (const x of h.data.filter(x => x.shop === cur && x.occ === 'A2')) { const o = P.get(x.hotel + '|' + x.date); if (!o) continue;
-        if (x.sold && !o.sold) ev.push({t: 'sold', w: 50, tag: 'Продажи', hotel: x.hotel, txt: 'закрыл продажи на ' + RS.dfull(x.date)});
-        else if (x.min_bb && o.min_bb) { const d = (x.min_bb / o.min_bb - 1) * 100; if (Math.abs(d) >= 8) ev.push({t: d > 0 ? 'up' : 'down', w: Math.abs(d), tag: 'Цена', hotel: x.hotel, txt: (d > 0 ? 'поднял' : 'снизил') + ' цену на ' + RS.dfull(x.date) + ': ' + RS.money(o.min_bb) + ' → ' + RS.money(x.min_bb) + ' (' + VZ.pc(d) + ')'}); } }
-      ev.sort((a, b) => b.w - a.w); ev.splice(12); ev.forEach(e => { e.d = cur; });
-      if (!ev.length) ev.push({t: '', d: cur, w: -1, tag: 'Цены', hotel: '', txt: 'со вчерашнего сбора цены стандартных номеров заметно (на 8%+) не менялись'}); }
-    else ev.push({t: '', d: cur, w: -1, tag: 'Цены', hotel: '', txt: 'изменения цен конкурентов появятся после второго ежедневного сбора'});
-  }
-  const yD = yd.status === 'ok' && yd.data && yd.data[0] ? String(yd.data[0].shop_at).slice(0, 10) : shopD;
-  const y = dash.data('yx_sum'); if (y.status === 'ok' && y.data) for (const r of y.data) { if (r.absent) continue;
-    if (r.closed >= 3) ev.push({t: 'yx', d: yD, w: 20 + r.closed, tag: 'Яндекс', hotel: r.hotel, txt: 'закрыт на Яндексе ' + r.closed + ' из 14 дней, хотя на сайте продаёт'});
-    else if (r.cheaper >= 5) ev.push({t: 'yx', d: yD, w: 20 + r.cheaper, tag: 'Яндекс', hotel: r.hotel, txt: 'на Яндексе дешевле своего сайта в ' + r.cheaper + ' из ' + r.n + ' дней'}); }
-  if (ch.status === 'ok' && ch.data && ch.data.length) { const last = ch.data.map(x => x.date).sort().pop();
-    for (const c of ch.data.filter(x => x.date === last && x.kind !== 'Рейтинг').slice(0, 8)) ev.push({t: 'promo', d: last, w: 10, tag: c.kind === 'Убрано' ? 'убрал' : 'акция', hotel: c.hotel, txt: String(c.text).replace(/\s+/g, ' ')}); }
-  ev.sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')) || (b.w || 0) - (a.w || 0));
-  for (const e of ev) { const r = VZ.el('div', 'km-ev' + (e.t ? ' t-' + e.t : '')); r.append(VZ.el('i'), VZ.el('span', 'km-ev-d', e.d ? e.d.slice(8, 10) + '.' + e.d.slice(5, 7) : '')); const b = VZ.el('div'); b.title = (e.hotel ? e.hotel + ' ' : '') + e.txt; b.append(VZ.el('span', 'km-ev-tag', e.tag)); if (e.hotel) { b.append(VZ.el('b', '', e.hotel)); b.append(' '); } b.append(e.txt); r.append(b); box.append(r); }
-});
 dash.draw('rs_heat', (box) => {
   const g = dash.data('rate_grid'); box.replaceChildren();
   if (g.status !== 'ok' || !g.data || !g.data.length) return;
