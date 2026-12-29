@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=820970e9d0">
+<link rel="stylesheet" href="base.css?v=63c3a270a0">
 <style>
 
 
@@ -232,7 +232,7 @@
         <div class="km-tw"><table class="km-table" data-source="room_map" data-row-key="id"><thead><tr><th data-field="hotel">Отель</th><th data-field="cls">Категория</th><th data-field="rooms">Номера</th></tr></thead><tbody data-draw="rs_map_rows"></tbody></table></div>
       </details>
     </div>
-    <nav class="km-jump" aria-label="Перейти к блоку"><span class="km-jump-l">Перейти:</span><button type="button" class="km-chip" data-jump="rs-month-card">Календарь месяца</button><button type="button" class="km-chip" data-jump="rs-day-card">Разбор дня</button><button type="button" class="km-chip" data-jump="rs-chart-card">График</button><button type="button" class="km-chip" data-jump="rs-grid-card">Календарь цен</button><button type="button" class="km-chip" data-jump="rs-offers-card">Тарифы на дату</button></nav>
+    <nav class="km-jump" aria-label="Перейти к блоку"><span class="km-jump-l">Перейти:</span><button type="button" class="km-chip" data-jump="rs-month-card">Календарь месяца</button><button type="button" class="km-chip" data-jump="rs-day-card">Разбор дня</button><button type="button" class="km-chip" data-jump="rs-chart-card">График</button><button type="button" class="km-chip" data-jump="rs-grid-card">Календарь цен</button><button type="button" class="km-chip" data-jump="rs-offers-card">Тарифы на дату</button><!--YX--><button type="button" class="km-chip km-jump-yx" data-jump="yx-card">Сайт vs Яндекс</button><!--/YX--></nav>
     <div class="km-kpis" id="rs-kpis">
       <div class="km-card" id="rs-kpi-idx" data-embeddable><div class="km-kl">Коприно к медиане рынка</div><div class="km-kv" data-draw="rs_k_idx" data-source="rate_kpi" data-field="idx">—</div><div class="km-ks">в среднем по датам периода</div></div>
       <div class="km-card km-pickable" id="rs-kpi-dear" data-pick="dear" role="button" tabindex="0" aria-pressed="false" data-embeddable><div class="km-kl">Дат, где Коприно дороже рынка</div><div class="km-kv"><span data-draw="rs_k_dear" data-source="rate_kpi" data-field="dearer">—</span> <span class="km-ks">из <span data-draw="rs_k_n" data-source="rate_kpi" data-field="n">—</span></span></div><div class="km-ks">выше медианы конкурентов более чем на 10% · <u>показать даты</u></div></div>
@@ -292,7 +292,26 @@
         </table>
       </div>
     </div>
-    
+    <!--YX-->
+    <div class="km-card km-yx" id="yx-card" data-embeddable>
+      <div class="km-cal-head"><h3 class="km-h3">Сайт vs Яндекс Путешествия</h3></div>
+      <p class="km-note">Ближайшие 14 дат, 2 взрослых, 1 ночь. Сравнивается самый дешёвый тариф отеля по фильтрам питания и отмены вверху (любая категория номера) на официальном сайте и на Яндексе. Паритет — разница в пределах ±1%. Снято <span data-draw="yx_shop" data-source="yandex">—</span>.</p>
+      <div class="km-tw">
+        <table class="km-table km-yxs" data-source="yx_sum" data-row-key="hotel">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="n">Дат сравнено</th><th data-field="cheaper">Яндекс дешевле</th><th data-field="parity">Паритет</th><th data-field="dearer">Яндекс дороже</th><th data-field="closed">Закрыт на Яндексе, открыт на сайте</th><th data-field="avg">Средняя разница</th><th data-field="promos">Акции на Яндексе</th></tr></thead>
+          <tbody data-draw="yx_sum_rows"></tbody>
+        </table>
+      </div>
+      <div class="km-filters" style="margin-top:14px"><label class="km-weekpick">Дата <select class="dash-select" data-draw="yx_date" data-source="yx_day" aria-label="Дата для сравнения с Яндексом"></select></label></div>
+      <div class="km-tw">
+        <table class="km-table km-yxd" data-source="yx_day" data-row-key="id">
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="site">Сайт</th><th data-field="yx">Яндекс</th><th data-field="regular">Обычная цена на Яндексе</th><th data-field="diff">Яндекс к сайту</th><th data-field="promos">Скидки на Яндексе</th><th data-field="plus">Кешбэк</th><th data-field="room">Номер и тариф на Яндексе</th></tr></thead>
+          <tbody data-draw="yx_day_rows"></tbody>
+        </table>
+      </div>
+      <p class="km-note">«(Яндекс)» в скидках — скидку оплачивает сам Яндекс, «(отель)» — акция отеля. Кешбэк баллами Плюса в цену не входит. Цены сняты без входа в аккаунт Яндекса: «после входа в аккаунт» — дополнительная скидка, которую увидит вошедший пользователь. Пересвет (Комфорт-отель) на Яндекс Путешествиях не продаётся.</p>
+    </div>
+    <!--/YX-->
   </section>
   <section class="km-sec km-area-sec" id="market" data-area-panel hidden>
     <div class="km-sechead"><div><h2 class="km-h2">Акции и рынок</h2><p class="km-note">По вторникам и пятницам проверяем сайты конкурентов: акции, праздничные предложения, питание, услуги и рейтинги. Всё сравнивается с прошлой проверкой.</p></div>
@@ -405,11 +424,13 @@
 
 
 
+<!--YX-->
 
+<!--/YX-->
 
-<p class="km-stamp">Обновлено 29.12.2026 21:47 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+<p class="km-stamp">Обновлено 29.12.2026 21:53 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "820970e9d0", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"]]};</script>
-<script src="boot.js?v=820970e9d0"></script>
+<script>window.__GH__={"v": "63c3a270a0", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"], "yandex": ["d/yandex-00.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"], ["js/s5a.js"]]};</script>
+<script src="boot.js?v=63c3a270a0"></script>
 </body></html>
