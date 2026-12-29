@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=77c600a747">
+<link rel="stylesheet" href="base.css?v=7a601ae2e4">
 <style>
 
 
@@ -153,6 +153,14 @@
 .km-jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 12px}.km-jump-l{font-size:12.5px;color:var(--color-fg-muted);margin-right:2px}
 .km-jump-yx{border-color:#e0b000}
 .km-vrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.km-vrow1{grid-template-columns:1fr}.km-vrow1 .km-pulse{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.km-vrow1 .km-pulse{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.km-feedbar{border:1px solid var(--color-border-line);border-radius:var(--km-r);background:var(--color-panel);padding:10px 14px 6px;margin:12px 0 4px}
+.km-feedbar-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.km-feedbar-h b{font-size:13.5px}.km-feedbar-h span{font-size:11.5px;color:var(--color-fg-muted)}
+.km-feedbar .km-feed{max-height:91px;overflow-y:auto;margin-top:0;scroll-snap-type:y proximity}
+.km-feedbar .km-ev{grid-template-columns:10px 44px minmax(0,1fr);gap:8px;padding:6px 0;scroll-snap-align:start;align-items:start}
+.km-ev-d{font-size:12px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.km-feedbar .km-ev > div:last-child{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
 @media (max-width:900px){.km-vrow{grid-template-columns:1fr}}
 .km-pulse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .km-pulse-card{display:flex;flex-direction:column}.km-pulse-card .km-pulse{flex:1;align-content:stretch}
@@ -296,6 +304,10 @@
       <p class="km-sub">7 загородных конкурентов · официальные сайты и модули бронирования · площадки рейтингов</p>
     </div>
   </header>
+  <section class="km-feedbar" id="rs-feed-card" data-embeddable aria-label="Лента событий">
+    <div class="km-feedbar-h"><b>Лента событий</b><span>свежее сверху · листайте</span></div>
+    <div class="km-feed" data-draw="rs_feed" data-source="rate_history"></div>
+  </section>
   <div class="km-areas-label">Выберите раздел <span>· нажмите на карточку, чтобы переключиться</span></div>
   <nav class="km-areas" role="tablist" aria-label="Разделы дашборда">
     <button class="km-area" role="tab" data-area="prices" aria-selected="true" id="area-prices-btn">
@@ -330,7 +342,7 @@
         <div class="km-tw"><table class="km-table" data-source="room_map" data-row-key="id"><thead><tr><th data-field="hotel">Отель</th><th data-field="cls">Категория</th><th data-field="rooms">Номера</th></tr></thead><tbody data-draw="rs_map_rows"></tbody></table></div>
       </details>
     </div>
-    <nav class="km-jump" aria-label="Перейти к блоку"><span class="km-jump-l">Перейти:</span><button type="button" class="km-chip" data-jump="rs-pulse-card">Пульс и лента</button><button type="button" class="km-chip" data-jump="rs-month-card">Календарь месяца</button><button type="button" class="km-chip" data-jump="rs-day-card">Разбор дня</button><button type="button" class="km-chip" data-jump="rs-heat-card">Тепловая карта</button><button type="button" class="km-chip" data-jump="rs-cards-card">Конкуренты</button><button type="button" class="km-chip" data-jump="rs-chart-card">График</button><button type="button" class="km-chip" data-jump="rs-grid-card">Календарь цен</button><button type="button" class="km-chip" data-jump="rs-offers-card">Тарифы на дату</button><!--YX--><button type="button" class="km-chip km-jump-yx" data-jump="yx-card">Сайт vs Яндекс</button><!--/YX--></nav>
+    <nav class="km-jump" aria-label="Перейти к блоку"><span class="km-jump-l">Перейти:</span><button type="button" class="km-chip" data-jump="rs-pulse-card">Пульс рынка</button><button type="button" class="km-chip" data-jump="rs-month-card">Календарь месяца</button><button type="button" class="km-chip" data-jump="rs-day-card">Разбор дня</button><button type="button" class="km-chip" data-jump="rs-heat-card">Тепловая карта</button><button type="button" class="km-chip" data-jump="rs-cards-card">Конкуренты</button><button type="button" class="km-chip" data-jump="rs-chart-card">График</button><button type="button" class="km-chip" data-jump="rs-grid-card">Календарь цен</button><button type="button" class="km-chip" data-jump="rs-offers-card">Тарифы на дату</button><!--YX--><button type="button" class="km-chip km-jump-yx" data-jump="yx-card">Сайт vs Яндекс</button><!--/YX--></nav>
     <div class="km-kpis" id="rs-kpis">
       <div class="km-card" id="rs-kpi-idx" data-embeddable><div class="km-kl">Коприно к медиане рынка</div><div class="km-kv" data-draw="rs_k_idx" data-source="rate_kpi" data-field="idx">—</div><div class="km-ks">в среднем по датам периода</div></div>
       <div class="km-card km-pickable" id="rs-kpi-dear" data-pick="dear" role="button" tabindex="0" aria-pressed="false" data-embeddable><div class="km-kl">Дат, где Коприно дороже рынка</div><div class="km-kv"><span data-draw="rs_k_dear" data-source="rate_kpi" data-field="dearer">—</span> <span class="km-ks">из <span data-draw="rs_k_n" data-source="rate_kpi" data-field="n">—</span></span></div><div class="km-ks">выше медианы конкурентов более чем на 10% · <u>показать даты</u></div></div>
@@ -342,14 +354,10 @@
       <div class="km-chips" data-draw="rs_pick_chips" data-source="rate_grid"></div>
       <p class="km-note">Нажмите на дату, чтобы открыть её тарифы. Календарь ниже тоже показывает только эти даты, пока список открыт.</p>
     </div>
-    <div class="km-vrow">
+    <div class="km-vrow km-vrow1">
       <div class="km-card km-pulse-card" id="rs-pulse-card" data-embeddable>
         <div class="km-cal-head"><h3 class="km-h3">Пульс рынка</h3><span class="km-note">ближайшие 14 дней · по фильтрам вверху</span></div>
         <div class="km-pulse" data-draw="rs_pulse" data-source="rate_grid"></div>
-      </div>
-      <div class="km-card km-feed-card" id="rs-feed-card" data-embeddable>
-        <div class="km-cal-head"><h3 class="km-h3">Лента событий</h3><span class="km-note">что поменялось у конкурентов</span></div>
-        <div class="km-feed" data-draw="rs_feed" data-source="rate_history"></div>
       </div>
     </div>
     <div class="km-card" id="rs-month-card" data-embeddable>
@@ -558,9 +566,9 @@
 
 <!--/YX-->
 
-<p class="km-stamp">Обновлено 29.12.2026 22:42 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+<p class="km-stamp">Обновлено 29.12.2026 22:43 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "77c600a747", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"], "yandex": ["d/yandex-00.txt"], "promos": ["d/promos-00.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"], ["js/s5a.js"]]};</script>
-<script src="boot.js?v=77c600a747"></script>
+<script>window.__GH__={"v": "7a601ae2e4", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"], "yandex": ["d/yandex-00.txt"], "promos": ["d/promos-00.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"], ["js/s4a.js"], ["js/s5a.js"]]};</script>
+<script src="boot.js?v=7a601ae2e4"></script>
 </body></html>
