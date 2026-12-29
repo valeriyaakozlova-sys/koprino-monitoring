@@ -1,8 +1,11 @@
 
 window.RS = {
+  KG: {'Супериор':'Стандарт','Премиум':'Улучшенный','Премиум с террасой':'Улучшенный','Каюта Боцман':'Эконом','Каюта Мичман':'Улучшенный','Каюта Капитан':'Улучшенный','Полулюкс':'Люкс/сьют','Люкс':'Люкс/сьют','Коттедж':'Коттедж/дом'},
+  gen: (r) => r.hotel === 'Бухта Коприно' ? (RS.KG[r.cls] || r.cls) : r.cls,
+  match: (r, k) => k === 'any' || (r.hotel === 'Бухта Коприно' ? r.cls === k : r.cls === RS.KG[k]),
   H: ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'],
   CLS: ['Стандарт','Улучшенный','Семейный','Люкс/сьют','Коттедж/дом','Эконом','Другое'],
-  p: () => { const q = dash.params(); return {occ: q.rs_occ || 'A2', cls: q.rs_cls || 'Стандарт', meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any', from: q.rs_from || '', to: q.rs_to || '', date: q.rs_date || '', ocls: q.rs_ocls || 'all', omeal: q.rs_omeal || 'all'}; },
+  p: () => { const q = dash.params(); return {occ: q.rs_occ || 'A2', cls: ((v) => { const o = {'Стандарт':'Супериор','Улучшенный':'Премиум','Семейный':'Полулюкс','Люкс/сьют':'Полулюкс','Коттедж/дом':'Коттедж','Эконом':'Каюта Боцман'}; return o[v] || v || 'Супериор'; })(q.rs_cls), meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any', from: q.rs_from || '', to: q.rs_to || '', date: q.rs_date || '', ocls: q.rs_ocls || 'all', omeal: q.rs_omeal || 'all'}; },
   okMeal: (r, p) => p.meal === 'any' || (p.meal === 'bbplus' ? r.meal !== 'RO' : r.meal === p.meal),
   money: (v) => v == null ? '—' : Math.round(v).toLocaleString('ru-RU'),
   dlabel: (d) => d.slice(8,10) + '.' + d.slice(5,7) + ' ' + ['вс','пн','вт','ср','чт','пт','сб'][new Date(d + 'T00:00:00Z').getUTCDay()],
@@ -13,7 +16,8 @@ dash.calc('rate_grid', {
   inputs: ['rates'],
   fn: (rates) => {
     const q = dash.params();
-    const p = {occ: q.rs_occ || 'A2', cls: q.rs_cls || 'Стандарт', meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any', from: q.rs_from || '', to: q.rs_to || ''};
+    const p = {occ: q.rs_occ || 'A2', cls: ((v) => { const o = {'Стандарт':'Супериор','Улучшенный':'Премиум','Семейный':'Полулюкс','Люкс/сьют':'Полулюкс','Коттедж/дом':'Коттедж','Эконом':'Каюта Боцман'}; return o[v] || v || 'Супериор'; })(q.rs_cls), meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any', from: q.rs_from || '', to: q.rs_to || ''};
+    const KG = {'Супериор':'Стандарт','Премиум':'Улучшенный','Премиум с террасой':'Улучшенный','Каюта Боцман':'Эконом','Каюта Мичман':'Улучшенный','Каюта Капитан':'Улучшенный','Полулюкс':'Люкс/сьют','Люкс':'Люкс/сьют','Коттедж':'Коттедж/дом'}; const cm = (r, h) => p.cls === 'any' || (h === 'Бухта Коприно' ? r.cls === p.cls : r.cls === KG[p.cls]);
     const H = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
     const rs = rates.filter(r => r.occ === p.occ);
     const dates = [...new Set(rs.map(r => r.date))].sort().filter(d => (!p.from || d >= p.from) && (!p.to || d <= p.to));
@@ -22,7 +26,7 @@ dash.calc('rate_grid', {
       const row = {date: d};
       H.forEach((h, i) => {
         const key = i === 0 ? 'k' : 'h' + i; const xs = by.get(d + '|' + h) || [];
-        const ok = xs.filter(r => !r.sold && (p.cls === 'any' || r.cls === p.cls) && (p.meal === 'any' || (p.meal === 'bbplus' ? r.meal !== 'RO' : r.meal === p.meal)) && (p.ref !== 'yes' || r.refundable));
+        const ok = xs.filter(r => !r.sold && cm(r, h) && (p.meal === 'any' || (p.meal === 'bbplus' ? r.meal !== 'RO' : r.meal === p.meal)) && (p.ref !== 'yes' || r.refundable));
         row[key] = ok.length ? Math.min(...ok.map(r => r.price)) : null;
         row['s_' + key] = xs.some(r => r.sold);
       });
@@ -45,10 +49,10 @@ dash.calc('room_map', {
   title: 'Сопоставление категорий', description: 'Какие номера каждого отеля отнесены к какой общей категории.',
   inputs: ['rates'],
   fn: (rates) => { const H = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
-    const C = ['Стандарт','Улучшенный','Семейный','Люкс/сьют','Коттедж/дом','Эконом','Другое']; const m = new Map();
+    const C = ['Стандарт','Улучшенный','Семейный','Люкс/сьют','Коттедж/дом','Эконом','Другое']; const KG = {'Супериор':'Стандарт','Премиум':'Улучшенный','Премиум с террасой':'Улучшенный','Каюта Боцман':'Эконом','Каюта Мичман':'Улучшенный','Каюта Капитан':'Улучшенный','Полулюкс':'Люкс/сьют','Люкс':'Люкс/сьют','Коттедж':'Коттедж/дом'}; const KO = Object.keys(KG); const m = new Map();
     for (const r of rates) { if (r.sold || !r.cls) continue; const k = r.hotel + '|' + r.cls; if (!m.has(k)) m.set(k, new Set()); m.get(k).add(String(r.room).replace(/\s+\+.*$/, '')); }
-    return [...m].map(([k, v]) => ({id: k, hotel: k.split('|')[0], cls: k.split('|')[1], rooms: [...v].sort().join('; ')}))
-      .sort((a, b) => H.indexOf(a.hotel) - H.indexOf(b.hotel) || C.indexOf(a.cls) - C.indexOf(b.cls)); }
+    return [...m].map(([k, v]) => { const h = k.split('|')[0], c = k.split('|')[1]; return {id: k, hotel: h, cls: h === 'Бухта Коприно' && KG[c] ? c + ' ≈ ' + KG[c] : c, o: h === 'Бухта Коприно' ? KO.indexOf(c) : C.indexOf(c), rooms: [...v].sort().join('; ')}; })
+      .sort((a, b) => H.indexOf(a.hotel) - H.indexOf(b.hotel) || a.o - b.o); }
 });
 [['rs-occ','rs_occ'],['rs-cls','rs_cls'],['rs-meal','rs_meal'],['rs-ref','rs_ref'],['rs-ocls','rs_ocls']].forEach(([id, k]) => {
   document.querySelectorAll('#' + id).forEach(el => el.addEventListener('change', () => dash.setParams({[k]: el.value})));
@@ -110,10 +114,10 @@ document.querySelectorAll('.km-area').forEach(btn => btn.addEventListener('click
   const marketTabs = ['market','changes','meals','dynamics','archive'];
   if (marketTabs.includes(h)) { document.querySelectorAll('#area-market-btn').forEach(b => b.click()); if (h !== 'market') document.querySelectorAll('.km-tab').forEach(t => { if (t.dataset.tab === h) t.click(); }); } })();
 dash.calc('rate_headline', {
-  title: 'Индекс Коприно к рынку (по умолчанию)', description: 'Средний индекс цены Коприно к медиане конкурентов: Стандарт, 2 взрослых, тарифы с завтраком и выше, все собранные даты.',
+  title: 'Индекс Коприно к рынку (по умолчанию)', description: 'Средний индекс цены Коприно к медиане конкурентов: Супериор Коприно против Стандарта конкурентов, 2 взрослых, тарифы с завтраком и выше, все собранные даты.',
   inputs: ['rates'],
   fn: (rates) => { const H = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
-    const m = new Map(); for (const r of rates) { if (r.sold || r.occ !== 'A2' || r.cls !== 'Стандарт' || r.meal === 'RO') continue; const k = r.date + '|' + r.hotel; if (!m.has(k) || r.price < m.get(k)) m.set(k, r.price); }
+    const m = new Map(); for (const r of rates) { if (r.sold || r.occ !== 'A2' || r.cls !== (r.hotel === 'Бухта Коприно' ? 'Супериор' : 'Стандарт') || r.meal === 'RO') continue; const k = r.date + '|' + r.hotel; if (!m.has(k) || r.price < m.get(k)) m.set(k, r.price); }
     const ds = [...new Set(rates.map(r => r.date))]; const xs = [];
     for (const d of ds) { const k = m.get(d + '|' + H[0]); const c = H.slice(1).map(h => m.get(d + '|' + h)).filter(v => v != null).sort((a, b) => a - b); if (k == null || !c.length) continue;
       const med = c.length % 2 ? c[(c.length - 1) / 2] : (c[c.length / 2 - 1] + c[c.length / 2]) / 2; xs.push(k / med - 1); }
@@ -193,7 +197,9 @@ dash.calc('rate_day', {
   title: 'Разбор дня', description: 'Для выбранной даты заезда: самый дешёвый подходящий тариф каждого отеля по фильтрам вверху, разница с Коприно и изменение минимальной цены с прошлого замера.',
   inputs: ['rates', 'rate_grid', 'rate_history'],
   fn: (rates, grid, hist) => {
-    const q = dash.params(); const p = {occ: q.rs_occ || 'A2', cls: q.rs_cls || 'Стандарт', meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any'};
+    const q = dash.params(); const p = {occ: q.rs_occ || 'A2', cls: ((v) => { const o = {'Стандарт':'Супериор','Улучшенный':'Премиум','Семейный':'Полулюкс','Люкс/сьют':'Полулюкс','Коттедж/дом':'Коттедж','Эконом':'Каюта Боцман'}; return o[v] || v || 'Супериор'; })(q.rs_cls), meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any'};
+    const KG = {'Супериор':'Стандарт','Премиум':'Улучшенный','Премиум с террасой':'Улучшенный','Каюта Боцман':'Эконом','Каюта Мичман':'Улучшенный','Каюта Капитан':'Улучшенный','Полулюкс':'Люкс/сьют','Люкс':'Люкс/сьют','Коттедж':'Коттедж/дом'}; const cm = (r) => p.cls === 'any' || (r.hotel === 'Бухта Коприно' ? r.cls === p.cls : r.cls === KG[p.cls]);
+    const code = (x) => (x.meal || '—') + '-' + (x.refundable ? 'FLEX' : 'NREF') + '-' + ({A2: '2', A2C1: '2+1', A2C2: '2+2'}[x.occ] || x.occ);
     if (!grid || !grid.length) return [];
     const d = grid.some(r => r.date === q.rs_date) ? q.rs_date : grid[0].date;
     const H = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
@@ -203,11 +209,11 @@ dash.calc('rate_day', {
     const out = H.map((h, i) => {
       const xs = rates.filter(r => r.hotel === h && r.date === d && r.occ === p.occ);
       const sold = xs.some(r => r.sold); const ok = xs.filter(r => !r.sold && mealOk(r) && (p.ref !== 'yes' || r.refundable));
-      const exact = ok.filter(r => p.cls === 'any' || r.cls === p.cls);
+      const exact = ok.filter(cm);
       const pool = exact.length ? exact : ok; const best = pool.length ? pool.reduce((a, b) => (b.price < a.price ? b : a)) : null;
       const a = prev ? hm(cur, h) : null, b = prev ? hm(prev, h) : null;
       return {id: 'd' + i, date: d, hotel: h, own: i === 0, sold: sold && !best, price: best ? best.price : null,
-        code: best ? RS.code(best) : '', room: best ? best.room : '', rate: best ? best.rate : '', cls: best ? best.cls : '',
+        code: best ? code(best) : '', room: best ? best.room : '', rate: best ? best.rate : '', cls: best ? best.cls : '',
         sub: !!best && (!exact.length || /по прайсу сайта/.test(best.rate || '')), subwhy: !best ? '' : (!exact.length ? 'другая категория: ' + best.cls : (/по прайсу сайта/.test(best.rate || '') ? 'доплата за ребёнка по прайсу сайта' : '')),
         dyn: a != null && b != null ? a - b : null};
     });
@@ -280,7 +286,7 @@ dash.draw('rs_omeal_chips', (box) => {
   const r = dash.data('rates'), g = dash.data('rate_grid'); box.replaceChildren();
   if (r.status !== 'ok' || g.status !== 'ok' || !g.data || !g.data.length) return;
   const p = RS.p(); const d = g.data.some(x => x.date === p.date) ? p.date : g.data[0].date;
-  const cnt = {all: 0}; for (const x of r.data) { if (x.sold || x.occ !== p.occ || x.date !== d || (p.ocls !== 'all' && x.cls !== p.ocls)) continue; cnt.all++; cnt[x.meal] = (cnt[x.meal] || 0) + 1; }
+  const cnt = {all: 0}; for (const x of r.data) { if (x.sold || x.occ !== p.occ || x.date !== d || (p.ocls !== 'all' && RS.gen(x) !== p.ocls)) continue; cnt.all++; cnt[x.meal] = (cnt[x.meal] || 0) + 1; }
   for (const [k, lab] of [['all', 'Все'], ['RO', 'Без питания'], ['BB', 'Завтрак'], ['HB', 'Полупансион'], ['FB', 'Полный пансион'], ['AI', 'Всё включено']]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'km-chip' + (p.omeal === k ? ' is-on' : '');
     b.setAttribute('aria-pressed', String(p.omeal === k)); b.disabled = k !== 'all' && !cnt[k] && p.omeal !== k;
@@ -292,8 +298,8 @@ dash.draw('rs_offer_rows', (tb) => {
   if (r.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Не удалось загрузить тарифы.'; return; }
   if (r.status !== 'ok' || g.status !== 'ok' || !g.data || !g.data.length) return;
   const p = RS.p(); const d = g.data.some(x => x.date === p.date) ? p.date : g.data[0].date;
-  const xs = r.data.filter(x => x.occ === p.occ && x.date === d && (x.sold || ((p.ocls === 'all' || x.cls === p.ocls) && (p.omeal === 'all' || x.meal === p.omeal))))
-    .sort((a, b) => RS.H.indexOf(a.hotel) - RS.H.indexOf(b.hotel) || (a.sold - b.sold) || (RS.CLS.indexOf(a.cls) - RS.CLS.indexOf(b.cls)) || (a.price - b.price));
+  const xs = r.data.filter(x => x.occ === p.occ && x.date === d && (x.sold || ((p.ocls === 'all' || RS.gen(x) === p.ocls) && (p.omeal === 'all' || x.meal === p.omeal))))
+    .sort((a, b) => RS.H.indexOf(a.hotel) - RS.H.indexOf(b.hotel) || (a.sold - b.sold) || (RS.CLS.indexOf(RS.gen(a)) - RS.CLS.indexOf(RS.gen(b))) || (a.price - b.price));
   let prev = null;
   for (const x of xs) {
     const tr = tb.insertRow(); tr.dataset.key = x.id; if (x.hotel === 'Бухта Коприно') tr.className = 'km-own';
@@ -303,7 +309,7 @@ dash.draw('rs_offer_rows', (tb) => {
     const pr = tr.insertCell(); pr.className = 'km-num'; pr.textContent = RS.money(x.price);
     const c = tr.insertCell(); c.textContent = x.refundable ? 'бесплатная' : 'со штрафом'; c.title = x.cancel || '';
     const l = tr.insertCell(); l.className = 'km-num'; l.textContent = x.left == null ? '' : String(x.left);
-    if (!(RS.okMeal(x, p) && (p.ref !== 'yes' || x.refundable) && (p.cls === 'any' || x.cls === p.cls))) tr.style.opacity = '0.45';
+    if (!(RS.okMeal(x, p) && (p.ref !== 'yes' || x.refundable) && RS.match(x, p.cls))) tr.style.opacity = '0.45';
   }
   if (!xs.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Нет тарифов для этой даты, категории и питания.'; }
 });
