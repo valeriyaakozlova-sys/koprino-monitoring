@@ -238,7 +238,7 @@ dash.draw('rs_month', (box) => {
   for (let i = 0; i < lead; i++) { const e = document.createElement('div'); e.className = 'km-cday is-empty'; box.append(e); }
   for (let n = 1; n <= days; n++) {
     const d = m + '-' + String(n).padStart(2, '0'); const r = by.get(d);
-    const c = document.createElement(r ? 'button' : 'div'); c.className = 'km-cday' + (r ? '' : ' is-dim') + (d === sel ? ' is-sel' : '') + (r && pick && !RS.pickOk(r, pick) ? ' is-dim' : '');
+    const c = document.createElement(r ? 'button' : 'div'); const wd = new Date(d + 'T00:00:00Z').getUTCDay(); c.className = 'km-cday' + (wd === 5 || wd === 6 ? ' is-we' : '') + (r ? '' : ' is-dim') + (d === sel ? ' is-sel' : '') + (r && pick && !RS.pickOk(r, pick) ? ' is-dim' : '');
     const hd = document.createElement('div'); hd.className = 'km-cday-d'; const b = document.createElement('b'); b.textContent = String(n); hd.append(b);
     if (r && r.comp_sold) { const dot = document.createElement('span'); dot.className = 'km-cday-dot'; dot.textContent = '●'; dot.title = 'Закрыт хотя бы один конкурент'; hd.append(dot); }
     c.append(hd);
