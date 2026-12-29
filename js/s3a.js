@@ -282,6 +282,105 @@ dash.draw('rs_day_rows', (tb) => {
     const dy = tr.insertCell(); dy.className = 'km-num ' + (x.dyn > 0 ? 'km-rs-up' : x.dyn < 0 ? 'km-rs-down' : ''); dy.textContent = x.dyn == null ? '—' : RS.sign(x.dyn);
     tr.insertCell().textContent = x.room + (x.sub && x.subwhy.startsWith('другая') ? ' (' + x.cls + ')' : ''); }
 });
+
+const VZ = {
+  H: ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'],
+  GR: ['#1c6e7d','#7a4b2a','#2f5d8a','#8a3b5c','#3f6b3a','#5b4a8a','#a2552c','#3a6b6b'],
+  med: (a) => { const c = a.filter(v => v != null).sort((x, y) => x - y); return c.length ? (c.length % 2 ? c[(c.length - 1) / 2] : (c[c.length / 2 - 1] + c[c.length / 2]) / 2) : null; },
+  avg: (a) => { const c = a.filter(v => v != null); return c.length ? c.reduce((s, v) => s + v, 0) / c.length : null; },
+  pc: (v) => { if (v == null || !isFinite(v)) return '—'; const n = Math.round(v); return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '%'; },
+  svg: (w, h) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('preserveAspectRatio', 'none'); return s; },
+  line: (svg, vals, w, h, lo, hi, attrs) => { const n = vals.length; if (n < 2) return; let d = '', pen = false;
+    vals.forEach((v, i) => { if (v == null) { pen = false; return; } const x = i / (n - 1) * w, y = h - 2 - (hi > lo ? (v - lo) / (hi - lo) : .5) * (h - 4); d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); pen = true; });
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('vector-effect', 'non-scaling-stroke');
+    for (const k in attrs) p.setAttribute(k, attrs[k]); svg.append(p); },
+  we: (d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w === 5 || w === 6; },
+  el: (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+};
+dash.draw('rs_pulse', (box) => {
+  const g = dash.data('rate_grid'); box.replaceChildren();
+  if (g.status === 'error') { box.append(VZ.el('p', 'km-note', 'Не удалось загрузить цены.')); return; }
+  if (g.status !== 'ok' || !g.data || !g.data.length) return;
+  const all = g.data, near = all.slice(0, 14);
+  const k14 = VZ.avg(near.map(r => r.k)), m14 = VZ.avg(near.map(r => r.med));
+  const closed = all.map(r => [1,2,3,4,5,6,7].filter(i => r['s_h' + i]).length);
+  const tile = (lab, val, sub, subCls, series, color, series2) => { const t = VZ.el('div', 'km-pt'); t.append(VZ.el('div', 'km-pt-l', lab), VZ.el('div', 'km-pt-v', val)); const s = VZ.el('div', 'km-pt-s ' + (subCls || ''), sub); t.append(s);
+    if (series) { const sv = VZ.svg(200, 34); const vals = series.concat(series2 || []).filter(v => v != null); const lo = Math.min(...vals), hi = Math.max(...vals);
+      if (series2) VZ.line(sv, series2, 200, 34, lo, hi, {stroke: 'var(--color-fg-muted)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'});
+      VZ.line(sv, series, 200, 34, lo, hi, {stroke: color, 'stroke-width': 2}); t.append(sv); } box.append(t); };
+  const ix = k14 && m14 ? (k14 / m14 - 1) * 100 : null;
+  tile('Коприно, средняя цена', RS.money(k14), ix == null ? '' : VZ.pc(ix) + ' к рынку', ix > 3 ? 'km-rs-up' : ix < -3 ? 'km-rs-down' : '', all.map(r => r.k), 'var(--km-accent)', all.map(r => r.med));
+  tile('Медиана рынка', RS.money(m14), 'линия — 60 дней вперёд', '', all.map(r => r.med), 'var(--color-fg)');
+  const fs = all.filter(r => VZ.we(r.date)); const fsIx = VZ.avg(fs.map(r => r.idx));
+  tile('Пятницы и субботы', VZ.pc(fsIx), 'Коприно к медиане рынка в выходные, ' + fs.length + ' дат', fsIx > 3 ? 'km-rs-up' : fsIx < -3 ? 'km-rs-down' : '', fs.map(r => r.idx), 'var(--km-accent)');
+  const y = dash.data('yx_sum'); const yk = y.status === 'ok' && y.data ? y.data.find(r => r.hotel === 'Бухта Коприно') : null;
+  if (yk) tile('Коприно на Яндексе', VZ.pc(yk.avg), yk.closed ? 'закрыт на Яндексе ' + yk.closed + ' дн. при открытом сайте' : 'к цене своего сайта', yk.closed || yk.avg < -1 ? 'km-rs-up' : '', null);
+  else tile('Закрытые конкуренты', String(closed.slice(0, 14).reduce((s, v) => s + v, 0)), 'отель-дат без мест в ближайшие 14 дней', '', closed, '#8a6bd1');
+});
+dash.draw('rs_feed', (box) => {
+  const h = dash.data('rate_history'), ch = dash.data('changes'); box.replaceChildren();
+  const ev = [];
+  if (h.status === 'ok' && h.data) {
+    const shops = [...new Set(h.data.map(x => x.shop))].sort(); const cur = shops[shops.length - 1], prev = shops[shops.length - 2];
+    if (prev) { const P = new Map(h.data.filter(x => x.shop === prev && x.occ === 'A2').map(x => [x.hotel + '|' + x.date, x]));
+      for (const x of h.data.filter(x => x.shop === cur && x.occ === 'A2')) { const o = P.get(x.hotel + '|' + x.date); if (!o) continue;
+        if (x.sold && !o.sold) ev.push({t: 'sold', w: 50, tag: 'Продажи', hotel: x.hotel, txt: 'закрыл продажи на ' + RS.dfull(x.date)});
+        else if (x.min_bb && o.min_bb) { const d = (x.min_bb / o.min_bb - 1) * 100; if (Math.abs(d) >= 8) ev.push({t: d > 0 ? 'up' : 'down', w: Math.abs(d), tag: 'Цена', hotel: x.hotel, txt: (d > 0 ? 'поднял' : 'снизил') + ' цену на ' + RS.dfull(x.date) + ': ' + RS.money(o.min_bb) + ' → ' + RS.money(x.min_bb) + ' (' + VZ.pc(d) + ')'}); } }
+      ev.sort((a, b) => b.w - a.w); ev.splice(12);
+      if (!ev.length) ev.push({t: '', tag: 'Цены', hotel: '', txt: 'Со вчерашнего сбора цены стандартных номеров заметно (на 8%+) не менялись.'}); }
+    else ev.push({t: '', tag: 'Цены', hotel: '', txt: 'Изменения цен появятся после второго ежедневного сбора — сравнивать пока не с чем.'});
+  }
+  const y = dash.data('yx_sum'); if (y.status === 'ok' && y.data) for (const r of y.data) { if (r.absent) continue;
+    if (r.closed >= 3) ev.push({t: 'yx', tag: 'Яндекс', hotel: r.hotel, txt: 'закрыт на Яндексе ' + r.closed + ' из 14 дней, хотя на сайте продаёт'});
+    else if (r.cheaper >= 5) ev.push({t: 'yx', tag: 'Яндекс', hotel: r.hotel, txt: 'на Яндексе дешевле своего сайта в ' + r.cheaper + ' из ' + r.n + ' дней'}); }
+  if (ch.status === 'ok' && ch.data && ch.data.length) { const last = ch.data.map(x => x.date).sort().pop();
+    for (const c of ch.data.filter(x => x.date === last && x.kind !== 'Рейтинг').slice(0, 8)) ev.push({t: 'promo', tag: c.kind === 'Убрано' ? 'Убрал акцию' : 'Акция', hotel: c.hotel, txt: String(c.text).replace(/\s+/g, ' ').slice(0, 140) + (String(c.text).length > 140 ? '…' : ''), when: 'проверка сайтов ' + RS.dfull(last)}); }
+  for (const e of ev) { const r = VZ.el('div', 'km-ev' + (e.t ? ' t-' + e.t : '')); r.append(VZ.el('i')); const b = VZ.el('div'); b.append(VZ.el('span', 'km-ev-tag', e.tag)); if (e.hotel) { b.append(VZ.el('b', '', e.hotel)); b.append(' '); } b.append(e.txt); if (e.when) b.append(VZ.el('small', '', e.when)); r.append(b); box.append(r); }
+});
+dash.draw('rs_heat', (box) => {
+  const g = dash.data('rate_grid'); box.replaceChildren();
+  if (g.status !== 'ok' || !g.data || !g.data.length) return;
+  const D = g.data; box.style.gridTemplateColumns = `140px repeat(${D.length}, minmax(12px, 1fr))`; const sel = RS.p().date || D[0].date;
+  box.append(VZ.el('div')); let pm = '';
+  for (const r of D) { const m = r.date.slice(5, 7); const c = VZ.el('div', 'hm-h' + (VZ.we(r.date) ? ' we' : ''), r.date.slice(8)); if (m !== pm) { c.title = ''; c.style.borderLeft = '1px solid var(--color-border-line)'; } pm = m; box.append(c); }
+  const cls = (v) => v == null ? '' : v <= -20 ? 'hm-c2' : v < -3 ? 'hm-c1' : v <= 3 ? 'hm-0' : v < 20 ? 'hm-d1' : 'hm-d2';
+  VZ.H.forEach((h, i) => { const key = i ? 'h' + i : 'k'; box.append(VZ.el('div', 'hm-n' + (i ? '' : ' own'), i ? h : 'Медиана рынка'));
+    for (const r of D) { const v = r[key]; let c, tip;
+      if (v == null) { c = r['s_' + key] ? 'hm-s' : ''; tip = r['s_' + key] ? 'нет мест' : 'нет номера этой категории'; }
+      else if (!i) { const dm = r.med && r.k ? (r.med / r.k - 1) * 100 : null; c = dm == null ? '' : cls(dm); tip = 'медиана ' + RS.money(r.med) + ' · Коприно ' + RS.money(v) + ' (' + VZ.pc(r.idx) + ' к рынку)'; }
+      else { const d = r.k ? (v / r.k - 1) * 100 : null; c = d == null ? 'hm-0' : cls(d); tip = RS.money(v) + (d == null ? '' : ' · ' + VZ.pc(d) + ' к Коприно'); }
+      const cell = VZ.el('div', 'hm ' + c + (VZ.we(r.date) ? ' we' : '') + (r.date === sel ? ' sel' : '')); cell.title = h + ' · ' + RS.dlabel(r.date) + ': ' + tip;
+      cell.addEventListener('click', () => dash.setParams({rs_date: r.date, rs_month: null})); box.append(cell); } });
+});
+dash.draw('rs_cards', (box) => {
+  const g = dash.data('rate_grid'); box.replaceChildren();
+  if (g.status !== 'ok' || !g.data || !g.data.length) return;
+  const D = g.data, near = D.slice(0, 14), rt = dash.data('ratings'), it = dash.data('items'), y = dash.data('yx_sum');
+  const lastR = rt.status === 'ok' && rt.data ? rt.data.map(x => x.date).sort().pop() : null; const lastI = it.status === 'ok' && it.data ? it.data.map(x => x.date).sort().pop() : null;
+  VZ.H.forEach((h, i) => { if (!i) return; const key = 'h' + i;
+    const d14 = VZ.avg(near.map(r => r[key] != null && r.k ? (r[key] / r.k - 1) * 100 : null));
+    const dfs = VZ.avg(D.filter(r => VZ.we(r.date)).map(r => r[key] != null && r.k ? (r[key] / r.k - 1) * 100 : null));
+    const cl = D.filter(r => r['s_' + key]).length; const p14 = VZ.avg(near.map(r => r[key]));
+    const c = VZ.el('div', 'km-cc'); const top = VZ.el('div', 'km-cc-top'); top.style.background = `linear-gradient(135deg, ${VZ.GR[i]}, color-mix(in srgb, ${VZ.GR[i]} 55%, #000))`;
+    top.append(VZ.el('b', '', h));
+    const rs = lastR ? rt.data.filter(x => x.date === lastR && x.hotel === h && x.value != null) : []; const ya = rs.find(x => x.platform === 'Яндекс') || rs[0];
+    const fv = (x) => String(x.value).replace('.', ','); top.append(VZ.el('span', '', rs.length ? rs.map(x => x.platform + ' ' + fv(x)).join(' · ') : 'рейтинги — нет данных'));
+    if (ya) top.append(VZ.el('div', 'km-cc-badge', '★ ' + fv(ya)));
+    c.append(top); const b = VZ.el('div', 'km-cc-body');
+    const big = VZ.el('div', 'km-cc-big ' + (d14 > 3 ? 'km-rs-up' : d14 < -3 ? 'km-rs-down' : ''), VZ.pc(d14)); big.append(VZ.el('small', '', 'к Коприно · 14 дней, в среднем ' + RS.money(p14))); b.append(big);
+    const st = VZ.el('div', 'km-cc-stats'); const stat = (l, v, cls) => { const x = VZ.el('div', '', l); x.prepend(VZ.el('b', cls || '', v)); st.append(x); };
+    stat('пт и сб к Коприно', VZ.pc(dfs), dfs > 3 ? 'km-rs-up' : dfs < -3 ? 'km-rs-down' : '');
+    stat('дат без мест', String(cl), cl ? 'km-rs-up' : '');
+    const yr = y.status === 'ok' && y.data ? y.data.find(r => r.hotel === h) : null;
+    stat('Яндекс к сайту', yr ? (yr.absent ? 'нет на Яндексе' : yr.n ? VZ.pc(yr.avg) : 'закрыт') : '—', yr && !yr.absent && (yr.cheaper >= 5) ? 'km-rs-down' : '');
+    b.append(st);
+    const sv = VZ.svg(240, 40); const vals = D.map(r => r[key]).concat(D.map(r => r.k)).filter(v => v != null);
+    if (vals.length) { const lo = Math.min(...vals), hi = Math.max(...vals); VZ.line(sv, D.map(r => r.k), 240, 40, lo, hi, {stroke: 'var(--color-fg-muted)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'}); VZ.line(sv, D.map(r => r[key]), 240, 40, lo, hi, {stroke: VZ.GR[i], 'stroke-width': 2}); }
+    b.append(sv);
+    const pr = VZ.el('div', 'km-cc-pr'); const acts = lastI ? it.data.filter(x => x.date === lastI && x.hotel === h && /Акции|Новый год|Зима/.test(x.section) && x.text.length > 20 && !/^(Акций|Отдельных|Зимних акций|Цены на сайте нет)/.test(x.text)).sort((a, b) => a.text.length - b.text.length).slice(0, 2) : [];
+    if (acts.length) acts.forEach(a => pr.append(VZ.el('div', '', a.text))); else pr.append(VZ.el('em', '', 'актуальных акций на сайте нет'));
+    b.append(pr); c.append(b); box.append(c); });
+});
 const RS_MEAL = {RO: 'Без питания', BB: 'Завтрак', HB: 'Полупансион', FB: 'Полный пансион', AI: 'Всё включено'};
 dash.draw('rs_omeal_chips', (box) => {
   const r = dash.data('rates'), g = dash.data('rate_grid'); box.replaceChildren();
