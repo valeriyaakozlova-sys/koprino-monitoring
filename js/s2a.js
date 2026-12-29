@@ -75,25 +75,90 @@ dash.draw('heat', {
   }
 });
 
-dash.draw('changes_rows', (tb) => {
-  const c = dash.data('changes');
-  tb.replaceChildren();
-  if (c.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = 'Не удалось загрузить изменения.'; return; }
+dash.draw('changes_rows', (box) => {
+  const c = dash.data('changes'); box.replaceChildren();
+  const el = (t, cl, x) => { const e = document.createElement(t); if (cl) e.className = cl; if (x != null) e.textContent = x; return e; };
+  if (c.status === 'error') { box.append(el('p', 'km-note', 'Не удалось загрузить изменения.')); return; }
   if (c.status !== 'ok') return;
-  const w = KM.week();
-  const rows = c.data.filter(r => r.date === w)
-    .sort((a,b) => KM.HOTELS.indexOf(a.hotel) - KM.HOTELS.indexOf(b.hotel) || (a.kind === 'Убрано') - (b.kind === 'Убрано') || a.section.localeCompare(b.section));
-  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = w === KM.dates()[0] ? 'Это первая проверка — сравнивать пока не с чем.' : 'С прошлой проверки ничего не поменялось.'; return; }
-  let prev = null;
-  for (const r of rows) {
-    const tr = tb.insertRow(); tr.dataset.key = r.id;
-    const h = tr.insertCell(); h.className = 'km-hotel'; h.textContent = r.hotel === prev ? '' : r.hotel; prev = r.hotel;
-    tr.insertCell().textContent = r.section;
-    const k = tr.insertCell(); const b = document.createElement('span');
-    b.className = 'km-badge ' + (r.kind === 'Убрано' ? 'km-b-del' : r.kind === 'Рейтинг' ? 'km-b-rat' : 'km-b-new');
-    b.textContent = r.kind === 'Убрано' ? '− убрано' : r.kind === 'Рейтинг' ? '★ рейтинг' : '+ новое'; k.append(b);
-    const t = tr.insertCell(); t.textContent = r.text; if (r.kind === 'Убрано') t.className = 'km-gone';
-  }
+  const w = KM.week(); const rows = c.data.filter(r => r.date === w);
+  if (!rows.length) { box.append(el('p', 'km-note', w === KM.dates()[0] ? 'Это первая проверка — сравнивать пока не с чем.' : 'С прошлой проверки ничего не поменялось.')); return; }
+  const GR = ['#1c6e7d','#7a4b2a','#2f5d8a','#8a3b5c','#3f6b3a','#5b4a8a','#a2552c','#3a6b6b'];
+  const HH = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
+  const quiet = [];
+  for (const h of KM.HOTELS.slice(0, 7)) { const xs = rows.filter(r => r.hotel === h).sort((a, b) => (a.kind === 'Рейтинг') - (b.kind === 'Рейтинг') || (a.kind === 'Убрано') - (b.kind === 'Убрано'));
+    if (!xs.length) { quiet.push(h); continue; }
+    const card = el('div', 'km-chc'); const top = el('div', 'km-chc-top'); const gi = Math.max(0, HH.indexOf(h)); top.style.background = `linear-gradient(135deg, ${GR[gi]}, color-mix(in srgb, ${GR[gi]} 55%, #000))`;
+    const nN = xs.filter(r => r.kind !== 'Убрано' && r.kind !== 'Рейтинг').length, nD = xs.filter(r => r.kind === 'Убрано').length, nR = xs.filter(r => r.kind === 'Рейтинг').length;
+    top.append(el('b', '', h), el('span', '', [nN ? '+' + nN + ' новое' : '', nD ? '−' + nD + ' убрано' : '', nR ? '★ ' + nR : ''].filter(Boolean).join(' · ')));
+    const ul = el('ul'); for (const r of xs) { const li = el('li'); li.dataset.key = r.id; const b = el('span', 'km-badge ' + (r.kind === 'Убрано' ? 'km-b-del' : r.kind === 'Рейтинг' ? 'km-b-rat' : 'km-b-new'), r.kind === 'Убрано' ? '− убрано' : r.kind === 'Рейтинг' ? '★ рейтинг' : '+ новое');
+      const t = el('div', r.kind === 'Убрано' ? 'km-gone' : '', r.text); t.append(el('small', '', r.section)); li.append(b, t); ul.append(li); }
+    card.append(top, ul); box.append(card); }
+  if (quiet.length) box.append(el('div', 'km-chg-quiet', 'Без изменений на сайте: ' + quiet.join(', ') + '.'));
+});
+
+const PK = {discount: '#e0675a', holiday: '#1f8a8a', package: '#4a7fd1', longstay: '#8a6bd1', personal: '#8a8a8a', event: '#e0b000'};
+const PKN = {discount: 'скидка', holiday: 'праздник', package: 'пакет', longstay: 'длительное', personal: 'отдельным гостям', event: 'событие'};
+const pdate = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
+dash.draw('op_checked', (el) => { const r = dash.data('promos'); el.textContent = r.status === 'ok' && r.data && r.data[0] ? 'по сайту koprino.com на ' + pdate(r.data[0].checked) : '—'; });
+dash.draw('own_promos', (box) => {
+  const r = dash.data('promos'); box.replaceChildren(); if (r.status !== 'ok' || !r.data) return;
+  const el = (t, cl, x) => { const e = document.createElement(t); if (cl) e.className = cl; if (x != null) e.textContent = x; return e; };
+  const own = r.data.filter(x => x.hotel === 'Бухта Коприно');
+  const groups = [['На даты', own.filter(x => !x.always)], ['Действуют постоянно', own.filter(x => x.always)]];
+  for (const [g, xs] of groups) { if (!xs.length) continue; box.append(el('div', 'km-op-h', g));
+    for (const x of xs) { const t = el('div', 'km-opt pk-' + x.kind); t.append(el('div', 'km-opt-top')); const b = el('div', 'km-opt-b');
+      b.append(el('div', 'km-opt-badge', x.badge), el('div', 'km-opt-t', x.title), el('div', 'km-opt-p', (x.always ? 'постоянно' : pdate(x.start) + ' – ' + pdate(x.end)) + ' · ' + PKN[x.kind]), el('div', 'km-opt-n', x.note));
+      if (x.url) { const a = el('a', '', 'Подробнее на сайте ↗'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; b.append(a); }
+      t.append(b); box.append(t); } }
+});
+dash.draw('pc_filter', (box) => { box.replaceChildren(); const q = dash.params(); const k = q.pc_k || 'all', a = q.pc_a !== 'hide';
+  const mk = (val, lab, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'km-chip' + (on ? ' is-on' : ''); b.setAttribute('aria-pressed', String(on)); b.textContent = lab; b.addEventListener('click', fn); box.append(b); };
+  mk('all', 'Все', k === 'all', () => dash.setParams({pc_k: null})); mk('discount', 'Скидки', k === 'discount', () => dash.setParams({pc_k: 'discount'})); mk('holiday', 'Праздники и пакеты', k === 'holiday', () => dash.setParams({pc_k: 'holiday'}));
+  mk('a', a ? 'Скрыть постоянные' : 'Показать постоянные', !a, () => dash.setParams({pc_a: a ? 'hide' : null})); });
+dash.draw('promo_cal', (box) => {
+  const r = dash.data('promos'); box.replaceChildren(); if (r.status !== 'ok' || !r.data) return;
+  const el = (t, cl, x) => { const e = document.createElement(t); if (cl) e.className = cl; if (x != null) e.textContent = x; return e; };
+  const q = dash.params(); const fk = q.pc_k || 'all', showA = q.pc_a !== 'hide';
+  const S = Date.UTC(2026, 11, 29), E = Date.UTC(2027, 2, 31); const T = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); const span = (E - S) / 864e5 + 1;
+  const L = (d) => Math.max(0, Math.min(100, (T(d) - S) / 864e5 / span * 100)); const today = new Date(); const td = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const bands = [['2026-12-31', '2027-01-08'], ['2027-02-14', '2027-02-14'], ['2027-02-21', '2027-02-23'], ['2027-03-06', '2027-03-08']];
+  const track = (withBands) => { const t = el('div', 'km-pc-tr'); if (withBands) { for (const [a, b] of bands) { const x = el('div', 'km-pc-band'); x.style.left = L(a) + '%'; x.style.width = (L(b) - L(a) + 100 / span) + '%'; t.append(x); }
+      if (td >= S && td <= E) { const x = el('div', 'km-pc-today'); x.style.left = ((td - S) / 864e5 / span * 100) + '%'; t.append(x); } } return t; };
+  const hd = el('div', 'km-pc-row hd'); hd.append(el('div')); const ht = el('div', 'km-pc-tr'); ht.style.height = '18px';
+  for (const [d, n] of [['2026-12-29', 'дек'], ['2027-01-01', 'январь'], ['2027-02-01', 'февраль'], ['2027-03-01', 'март']]) { const m = el('div', 'km-pc-mon', n); m.style.left = L(d) + '%'; ht.append(m); }
+  hd.append(ht); box.append(hd);
+  const GR = ['#1c6e7d','#7a4b2a','#2f5d8a','#8a3b5c','#3f6b3a','#5b4a8a','#a2552c','#3a6b6b'];
+  const HH = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
+  HH.forEach((h, i) => { const xs = r.data.filter(x => x.hotel === h && (fk === 'all' || (fk === 'holiday' ? ['holiday', 'package', 'event'].includes(x.kind) : x.kind === fk)) && (showA || !x.always))
+      .sort((a, b) => a.always - b.always || a.start.localeCompare(b.start));
+    const hh = el('div', 'km-pc-hotel' + (i ? '' : ' own')); const ic = el('i'); ic.style.background = GR[i]; hh.append(ic, h + (xs.length ? '' : ' — акций нет')); const row0 = el('div', 'km-pc-row'); row0.append(hh); box.append(row0);
+    for (const x of xs) { const row = el('div', 'km-pc-row'); row.append(el('div', 'km-pc-lab', x.title)); const t = track(true);
+      const left = L(x.start), w = L(x.end) - left + 100 / span; const bar = el('div', 'km-pc-bar pk-' + x.kind + (x.always ? ' always' : '') + (x.kind === 'event' && x.start === x.end ? ' ev' : ''));
+      bar.style.left = left + '%'; bar.style.width = w + '%'; bar.title = x.hotel + ' · ' + x.title + ' (' + (x.always ? 'постоянно' : pdate(x.start) + '–' + pdate(x.end)) + ') · ' + x.badge + '\n' + x.note;
+      if (!(x.kind === 'event' && x.start === x.end) && w > 9) bar.textContent = x.badge + ' · ' + x.title; t.append(bar);
+      if (!(x.kind === 'event' && x.start === x.end) && w <= 9) { const o = el('div', 'km-pc-out', x.badge); o.style.left = (left + w) + '%'; t.append(o); }
+      if (x.kind === 'event' && x.start === x.end) { const o = el('div', 'km-pc-out', x.badge); o.style.left = (left + 1) + '%'; t.append(o); }
+      row.append(t); box.append(row); } });
+});
+dash.draw('rladder', (box) => {
+  const r = dash.data('ratings'); box.replaceChildren(); if (r.status !== 'ok' || !r.data || !r.data.length) return;
+  const el = (t, cl, x) => { const e = document.createElement(t); if (cl) e.className = cl; if (x != null) e.textContent = x; return e; };
+  const last = KM.week() && r.data.some(x => x.date === KM.week()) ? KM.week() : r.data.map(x => x.date).sort().pop(); const first = r.data.map(x => x.date).sort()[0];
+  const GR = ['#1c6e7d','#b07a4f','#4a7fd1','#b5577f','#5f9a57','#8a73c9','#d0743e','#4f9a9a'];
+  const HH = ['Бухта Коприно','Воздвиженское','Пересвет','Яхонты Ногинск','Романов Лес','Доброград Grand','AZIMUT Переславль','Вятское 4*'];
+  for (const pl of ['Т-Путешествия', 'Островок', 'Google', '2ГИС', 'Яндекс']) {
+    const xs = r.data.filter(x => x.date === last && x.platform === pl && x.value != null); if (!xs.length) continue;
+    const sc = Math.max(...xs.map(x => x.value)) > 5.5 ? 10 : 5; const lo = sc === 10 ? 7 : 3.5, hi = sc;
+    const row = el('div', 'km-rl-row'); row.append(el('div', 'km-rl-p', pl)); const t = el('div', 'km-rl-tr');
+    for (let v = lo; v <= hi + 1e-9; v += sc === 10 ? 1 : 0.5) { const a = el('div', 'ax', String(v).replace('.', ',')); a.style.left = ((v - lo) / (hi - lo) * 100) + '%'; t.append(a); }
+    const sorted = xs.slice().sort((a, b) => b.value - a.value);
+    const seen = {};
+    for (const x of xs) { const i = HH.indexOf(x.hotel); const d = el('div', 'km-rl-dot' + (i === 0 ? ' own' : '')); const kv = String(x.value); const n = seen[kv] = (seen[kv] || 0) + 1; if (i !== 0 && n > 1) d.style.top = 'calc(50% + ' + ((n % 2 ? 1 : -1) * Math.ceil((n - 1) / 2) * 9) + 'px)'; d.style.left = Math.max(0, Math.min(100, (x.value - lo) / (hi - lo) * 100)) + '%'; d.style.background = GR[Math.max(0, i)];
+      const f = r.data.find(y => y.date === first && y.platform === pl && y.hotel === x.hotel); const dl = f && f.value != null ? Math.round((x.value - f.value) * 10) / 10 : 0;
+      d.title = x.hotel + ': ' + String(x.value).replace('.', ',') + (dl ? ' (' + (dl > 0 ? '+' : '') + String(dl).replace('.', ',') + ' с начала мониторинга)' : ''); t.append(d);
+      if (i === 0) { const lb = el('div', 'km-rl-lab', 'Коприно ' + String(x.value).replace('.', ',')); lb.style.left = d.style.left; t.append(lb); } }
+    const ko = xs.find(x => x.hotel === 'Бухта Коприно'); const rk = ko ? 1 + xs.filter(x => x.value > ko.value).length : 0; const tie = ko ? xs.filter(x => x.value === ko.value).length > 1 : false; row.append(t, el('div', 'km-rl-rank', ko ? (tie ? 'делит ' : '') + rk + '-е из ' + xs.length : '—')); box.append(row); }
+  const lg = el('div', 'km-rl-legend'); HH.forEach((h, i) => { const s = el('span'); const c = el('i'); c.style.background = GR[i]; s.append(c, h); lg.append(s); }); box.append(lg);
 });
 dash.draw('quiet', (el) => {
   const c = dash.data('changes');
@@ -101,7 +166,7 @@ dash.draw('quiet', (el) => {
   const w = KM.week();
   const changed = new Set(c.data.filter(r => r.date === w && r.kind !== 'Рейтинг').map(r => r.hotel));
   const q = KM.HOTELS.slice(0,7).filter(h => !changed.has(h));
-  el.textContent = q.length ? 'Без изменений на сайте: ' + q.join(', ') + '.' : '';
+  el.textContent = '';
 });
 
 dash.draw('meals_rows', (tb) => {
