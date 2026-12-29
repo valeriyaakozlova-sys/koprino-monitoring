@@ -194,7 +194,7 @@ dash.draw('rs_odate', (sel) => {
 RS.code = (x) => (x.meal || '—') + '-' + (x.refundable ? 'FLEX' : 'NREF') + '-' + ({A2: '2', A2C1: '2+1', A2C2: '2+2'}[x.occ] || x.occ);
 RS.sign = (v, unit) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + (unit === '%' ? Math.abs(Math.round(v)) + '%' : Math.abs(Math.round(v)).toLocaleString('ru-RU'));
 dash.calc('rate_day', {
-  title: 'Разбор дня', description: 'Для выбранной даты заезда: самый дешёвый подходящий тариф каждого отеля по фильтрам вверху, разница с Коприно и изменение минимальной цены с прошлого замера.',
+  title: 'Разбор дня', description: 'Для выбранной даты заезда: самый дешёвый подходящий тариф каждого отеля по фильтрам вверху, разница с Коприно и изменение минимальной цены со вчерашнего сбора.',
   inputs: ['rates', 'rate_grid', 'rate_history'],
   fn: (rates, grid, hist) => {
     const q = dash.params(); const p = {occ: q.rs_occ || 'A2', cls: ((v) => { const o = {'Стандарт':'Супериор','Улучшенный':'Премиум','Семейный':'Полулюкс','Люкс/сьют':'Полулюкс','Коттедж/дом':'Коттедж','Эконом':'Каюта Боцман'}; return o[v] || v || 'Супериор'; })(q.rs_cls), meal: q.rs_meal || 'bbplus', ref: q.rs_ref || 'any'};
@@ -261,7 +261,7 @@ dash.draw('rs_day_kpi', (box) => {
   const priced = r.data.filter(real); const rank = own.price != null ? priced.findIndex(x => x.own) + 1 : null;
   const closed = r.data.filter(x => !x.own && x.sold).length;
   const add = (lab, val, sub, cls) => { const d = document.createElement('div'); d.className = 'km-dk'; const s = document.createElement('span'); s.textContent = lab; const b = document.createElement('b'); b.textContent = val; d.append(s, b); if (sub) { const e = document.createElement('em'); e.textContent = sub; if (cls) e.className = cls; d.append(e); } box.append(d); };
-  add('Коприно', own.price != null ? RS.money(own.price) : (own.sold ? 'нет мест' : '—'), own.dyn != null ? RS.sign(own.dyn) + ' к прошлому замеру' : 'динамика — со 2-го замера', own.dyn > 0 ? 'km-rs-up' : own.dyn < 0 ? 'km-rs-down' : '');
+  add('Коприно', own.price != null ? RS.money(own.price) : (own.sold ? 'нет мест' : '—'), own.dyn != null ? RS.sign(own.dyn) + ' ко вчерашнему сбору' : 'динамика появится со 2-го сбора', own.dyn > 0 ? 'km-rs-up' : own.dyn < 0 ? 'km-rs-down' : '');
   const ix = own.price != null && med ? (own.price / med - 1) * 100 : null;
   add('Медиана конкурентов', RS.money(med), ix == null ? '' : 'Коприно ' + RS.sign(ix, '%'), ix > 10 ? 'km-rs-up' : ix < -10 ? 'km-rs-down' : '');
   add('Диапазон рынка', comp.length ? RS.money(comp[0]) + '–' + RS.money(comp[comp.length - 1]) : '—', comp.length + ' из 7 с ценой в этой категории');
