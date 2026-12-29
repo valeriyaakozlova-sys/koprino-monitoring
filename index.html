@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=a269b05d70">
+<link rel="stylesheet" href="base.css?v=3f8da11274">
 <style>
 
 
@@ -123,7 +123,10 @@
 .km-cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .km-cal-dow,.km-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .km-cal-dow{margin:6px 0 4px}.km-cal-dow span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-fg-muted);padding-left:4px}
-.km-cal-dow span:nth-child(n+6){color:var(--km-accent)}
+.km-cal-dow span:nth-child(5),.km-cal-dow span:nth-child(6){color:var(--km-accent);font-weight:600}
+.km-cday.is-we{background:color-mix(in srgb,var(--km-accent) 13%,var(--color-panel));border-color:color-mix(in srgb,var(--km-accent) 35%,var(--color-border-line))}
+.km-cday.is-we .km-cday-d b{color:var(--km-accent)}
+.km-rs-we td{background:color-mix(in srgb,var(--km-accent) 9%,transparent)}
 .km-cday{appearance:none;font:inherit;color:var(--color-fg);text-align:left;cursor:pointer;border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:10px;padding:8px 9px 9px;min-height:92px;display:flex;flex-direction:column;gap:2px;position:relative;transition:border-color .12s}
 .km-cday:hover{border-color:var(--km-accent)}
 .km-cday.is-sel{border-color:var(--km-accent);box-shadow:0 0 0 1px var(--km-accent) inset}
@@ -240,7 +243,7 @@
     </div>
     <div class="km-card" id="rs-month-card" data-embeddable>
       <div class="km-cal-head"><h3 class="km-h3">Месяц</h3><div class="km-chips km-seg" data-draw="rs_month_tabs" data-source="rate_grid" role="group" aria-label="Месяц"></div></div>
-      <p class="km-note">Крупно — минимальная цена Коприно по фильтрам вверху, ниже — медиана конкурентов и отклонение от неё. Полоска — где Коприно внутри диапазона цен конкурентов (слева — самый дешёвый, справа — самый дорогой); точка ● — хотя бы один конкурент закрыт. Нажмите на день, чтобы открыть его разбор.</p>
+      <p class="km-note">Крупно — минимальная цена Коприно по фильтрам вверху, ниже — медиана конкурентов и отклонение от неё. Полоска — где Коприно внутри диапазона цен конкурентов (слева — самый дешёвый, справа — самый дорогой); точка ● — хотя бы один конкурент закрыт. Пятницы и субботы выделены заливкой. Нажмите на день, чтобы открыть его разбор.</p>
       <div class="km-cal-dow"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span></div>
       <div class="km-cal" data-draw="rs_month" data-source="rate_grid"></div>
     </div>
@@ -400,9 +403,9 @@
 
 
 
-<p class="km-stamp">Обновлено 29.12.2026 21:21 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+<p class="km-stamp">Обновлено 29.12.2026 21:25 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "a269b05d70", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
-<script src="boot.js?v=a269b05d70"></script>
+<script>window.__GH__={"v": "3f8da11274", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
+<script src="boot.js?v=3f8da11274"></script>
 </body></html>
