@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<link rel="stylesheet" href="base.css?v=5c79e415e5">
+<link rel="stylesheet" href="base.css?v=07fc968e7b">
 <style>
 
 
@@ -208,7 +208,7 @@
       <span class="km-area-top"><span class="km-area-k">Раздел 2 · обновляется по вт и пт к 13:30 мск</span><span class="km-area-on">● Открыт сейчас</span><span class="km-area-go">Открыть раздел →</span></span>
       <span class="km-area-t">Акции и рынок</span>
       <span class="km-area-d">Что изменилось у конкурентов: акции, Новый год и зима, питание, услуги, рейтинги, архив</span>
-      <span class="km-area-m"><span class="km-area-v" data-draw="area_market" data-source="week_stats" data-field="added">—</span><span class="km-area-l">изменений у конкурентов с прошлого замера</span></span>
+      <span class="km-area-m"><span class="km-area-v" data-draw="area_market" data-source="week_stats" data-field="added">—</span><span class="km-area-l">изменений у конкурентов с прошлой проверки</span></span>
     </button>
   </nav>
   <section class="km-sec km-area-sec" id="prices" data-area-panel>
@@ -256,7 +256,7 @@
           <tbody data-draw="rs_day_rows"></tbody>
         </table>
       </div>
-      <p class="km-note">Отели отсортированы по цене, строка Коприно — на своём месте. Динамика — изменение минимальной цены отеля с прошлого замера. * — цена-заменитель: нет номеров выбранной категории, показана ближайшая другая (в медиану и место не входит), или доплата за ребёнка посчитана по прайсу сайта.</p>
+      <p class="km-note">Отели отсортированы по цене, строка Коприно — на своём месте. Динамика — как изменилась минимальная цена отеля со вчерашнего сбора цен. * — цена-заменитель: нет номеров выбранной категории, показана ближайшая другая (в медиану и место не входит), или доплата за ребёнка посчитана по прайсу сайта.</p>
     </div>
     <div class="km-card" id="rs-chart-card" data-embeddable>
       <h3 class="km-h3">Коприно против рынка по датам заезда</h3>
@@ -292,18 +292,18 @@
     
   </section>
   <section class="km-sec km-area-sec" id="market" data-area-panel hidden>
-    <div class="km-sechead"><div><h2 class="km-h2">Акции и рынок</h2><p class="km-note">Обзор сайтов конкурентов по вторникам и пятницам. Изменения считаются против прошлого замера.</p></div>
-      <label class="km-weekpick">Замер
-      <select class="dash-select" data-draw="week" aria-label="Замер" data-source="notes"></select>
+    <div class="km-sechead"><div><h2 class="km-h2">Акции и рынок</h2><p class="km-note">По вторникам и пятницам проверяем сайты конкурентов: акции, праздничные предложения, питание, услуги и рейтинги. Всё сравнивается с прошлой проверкой.</p></div>
+      <label class="km-weekpick">Проверка от
+      <select class="dash-select" data-draw="week" aria-label="Дата проверки" data-source="notes"></select>
       </label>
     </div>
     <section class="km-ledebox" id="takeaway" data-embeddable>
-    <h2>Вывод замера <span data-draw="weeklabel">—</span></h2>
+    <h2>Главное за проверку <span data-draw="weeklabel">—</span></h2>
     <div class="km-lede" data-draw="lede" data-source="notes" data-field="week">—</div>
-    <p class="km-lede km-note" id="lede-empty" hidden>Для этого замера вывод отдельно не записывался — смотрите изменения ниже.</p>
+    <p class="km-lede km-note" id="lede-empty" hidden>Для этой проверки выводы не записывались — смотрите изменения ниже.</p>
     </section>
   <div class="km-kpis" id="kpis">
-    <div class="km-card" id="kpi-new" data-embeddable><div class="km-kl">Новое или изменено</div><div class="km-kv" data-draw="k_added" data-source="week_stats" data-field="added">—</div><div class="km-ks">позиций у конкурентов с прошлого замера</div></div>
+    <div class="km-card" id="kpi-new" data-embeddable><div class="km-kl">Новое или изменено</div><div class="km-kv" data-draw="k_added" data-source="week_stats" data-field="added">—</div><div class="km-ks">акций и предложений появилось или поменялось с прошлой проверки</div></div>
     <div class="km-card" id="kpi-removed" data-embeddable><div class="km-kl">Убрано</div><div class="km-kv" data-draw="k_removed" data-source="week_stats" data-field="removed">—</div><div class="km-ks">акций и услуг снято с сайтов</div></div>
     <div class="km-card" id="kpi-hotels" data-embeddable><div class="km-kl">Конкурентов с изменениями</div><div class="km-kv"><span data-draw="k_hotels" data-source="week_stats" data-field="hotels">—</span> <span class="km-ks">из 7</span></div><div class="km-ks">остальные без изменений</div></div>
     <div class="km-card" id="kpi-ratings" data-embeddable><div class="km-kl">Изменения рейтингов</div><div class="km-kv" data-draw="k_ratings" data-source="week_stats" data-field="ratings">—</div><div class="km-ks">на 5 площадках, вкл. Коприно</div></div>
@@ -322,11 +322,11 @@
       <div class="km-chart" data-draw="heat" data-source="activity"></div>
     </div>
     <div class="km-card" id="changes-card" data-embeddable>
-      <h3 class="km-h3">Изменения с прошлого замера</h3>
-      <p class="km-note">Сравнение с предыдущим замером. Зачёркнуто — снято с сайта.</p>
+      <h3 class="km-h3">Что поменялось с прошлой проверки</h3>
+      <p class="km-note">Новое и изменённое на сайтах конкурентов. Зачёркнуто — убрали с сайта.</p>
       <div class="km-tw">
         <table class="km-table" data-source="changes" data-row-key="id">
-          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="kind">Что</th><th data-field="text">Позиция</th></tr></thead>
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="kind">Что</th><th data-field="text">Акция или предложение</th></tr></thead>
           <tbody data-draw="changes_rows"></tbody>
         </table>
       </div>
@@ -337,7 +337,7 @@
   <section class="km-sec" id="meals" data-tabpanel hidden>
     <div class="km-card" id="meals-card" data-embeddable>
       <h3 class="km-h3">Типы питания и цены</h3>
-      <p class="km-note">Выделены ячейки, изменившиеся с прошлого замера. Цены — за 1 взрослого, по сайтам отелей.</p>
+      <p class="km-note">Выделено то, что поменялось с прошлой проверки. Цены — за 1 взрослого, по сайтам отелей.</p>
       <div class="km-tw">
         <table class="km-table" data-source="meals" data-row-key="id">
           <thead><tr><th data-field="hotel">Отель</th><th data-field="bb">BB</th><th data-field="hb">HB</th><th data-field="fb">FB</th><th data-field="ai">Всё включено</th><th data-field="breakfast">Завтрак</th><th data-field="dinner">Ужин</th><th data-field="kids">Дети</th><th data-field="comment">Особенность</th></tr></thead>
@@ -354,13 +354,13 @@
   <section class="km-sec" id="dynamics" data-tabpanel hidden>
     <div class="km-card" id="weekly-card" data-embeddable>
       <h3 class="km-h3">Сколько менялось у конкурентов</h3>
-      <p class="km-note">Новые и снятые позиции по всем 7 конкурентам в каждом замере.</p>
+      <p class="km-note">Сколько акций и предложений все 7 конкурентов добавили и убрали к каждой проверке.</p>
       <div class="km-chart" data-draw="weekly" data-source="week_stats"></div>
       <div class="km-legend"><span><span class="km-sw" data-draw="sw0"></span>Новое или изменено</span><span><span class="km-sw" data-draw="sw1"></span>Убрано</span></div>
     </div>
     <div class="km-card" id="ratings-card" data-embeddable>
-      <h3 class="km-h3">Рейтинги на выбранный замер</h3>
-      <p class="km-note">В скобках — изменение с первого замера мониторинга. «нет» — отеля нет на площадке или нет оценок.</p>
+      <h3 class="km-h3">Рейтинги на дату проверки</h3>
+      <p class="km-note">В скобках — как изменилась оценка с начала мониторинга. «нет» — отеля нет на площадке или нет оценок.</p>
       <div class="km-tw">
         <table class="km-table" data-source="ratings_wide" data-row-key="hotel">
           <thead><tr><th data-field="hotel">Отель</th><th data-field="t">Т-Путешествия</th><th data-field="o">Островок</th><th data-field="g">Google</th><th data-field="gis">2ГИС</th><th data-field="y">Яндекс</th></tr></thead>
@@ -373,7 +373,7 @@
   <section class="km-sec" id="archive" data-tabpanel hidden>
     <div class="km-card" id="archive-card" data-embeddable>
       <h3 class="km-h3">Архив акций и услуг</h3>
-      <p class="km-note">Каждая позиция с сайта конкурента: когда появилась, когда последний раз была на сайте и в скольких замерах встречалась. Позиция считается той же, пока не меняется её текст.</p>
+      <p class="km-note">Все акции и предложения, которые мы видели на сайтах конкурентов: когда появились, когда были на сайте последний раз и сколько проверок продержались. Если на сайте поменяли текст, это считается новой акцией.</p>
       <div class="km-filters">
         <input class="km-search" type="search" id="arch-q" placeholder="Поиск: «всё включено», «дети», «рассрочка»…" aria-label="Поиск по тексту">
         <select class="dash-select" id="arch-hotel" aria-label="Отель"><option value="">Все отели</option><option>Воздвиженское</option><option>Пересвет</option><option>Яхонты Ногинск</option><option>Романов Лес</option><option>Доброград Grand</option><option>AZIMUT Переславль</option><option>Вятское 4*</option></select>
@@ -383,7 +383,7 @@
       <p class="km-note" data-draw="arch_count">—</p>
       <div class="km-tw">
         <table class="km-table" data-source="offers" data-row-key="id">
-          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="text">Позиция</th><th data-field="first">Впервые</th><th data-field="last">Последний раз</th><th data-field="weeks">Замеров</th><th data-field="status">Статус</th></tr></thead>
+          <thead><tr><th data-field="hotel">Отель</th><th data-field="section">Раздел</th><th data-field="text">Акция или предложение</th><th data-field="first">Впервые</th><th data-field="last">Последний раз</th><th data-field="weeks">Проверок</th><th data-field="status">Статус</th></tr></thead>
           <tbody data-draw="offers_rows"></tbody>
         </table>
       </div>
@@ -403,9 +403,9 @@
 
 
 
-<p class="km-stamp">Обновлено 29.12.2026 21:39 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
+<p class="km-stamp">Обновлено 29.12.2026 21:41 МСК. Источники: официальные сайты и модули бронирования отелей, площадки рейтингов.</p>
 </div>
 <div id="km-loading">Загрузка данных…</div>
-<script>window.__GH__={"v": "5c79e415e5", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
-<script src="boot.js?v=5c79e415e5"></script>
+<script>window.__GH__={"v": "07fc968e7b", "data": {"changes": ["d/changes-00.txt"], "items": ["d/items-00.txt", "d/items-01.txt"], "meals": ["d/meals-00.txt"], "ratings": ["d/ratings-00.txt"], "notes": ["d/notes-00.txt"], "rates": ["d/rates-00.txt", "d/rates-01.txt", "d/rates-02.txt", "d/rates-03.txt", "d/rates-04.txt", "d/rates-05.txt", "d/rates-06.txt", "d/rates-07.txt", "d/rates-08.txt", "d/rates-09.txt"], "rates_meta": ["d/rates_meta-00.txt"], "rate_history": ["d/rate_history-00.txt", "d/rate_history-01.txt"]}, "js": [["js/s0a.js"], ["js/s1a.js"], ["js/s2a.js"], ["js/s3a.js"]]};</script>
+<script src="boot.js?v=07fc968e7b"></script>
 </body></html>
