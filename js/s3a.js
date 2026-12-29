@@ -253,7 +253,7 @@ dash.draw('rs_month', (box) => {
     box.append(c);
   }
 });
-dash.draw('rs_day_title', (el) => { const r = dash.data('rate_day'); el.textContent = r.status === 'ok' && r.data && r.data.length ? 'Разбор дня — ' + RS.dfull(r.data[0].date) + ', ' + ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][new Date(r.data[0].date + 'T00:00:00Z').getUTCDay()] : 'Разбор дня'; });
+dash.draw('rs_day_title', (el) => { const r = dash.data('rate_day'); el.textContent = r.status === 'ok' && r.data && r.data.length ? RS.dfull(r.data[0].date) + ', ' + ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][new Date(r.data[0].date + 'T00:00:00Z').getUTCDay()] : '—'; });
 dash.draw('rs_day_kpi', (box) => {
   const r = dash.data('rate_day'); box.replaceChildren(); if (r.status !== 'ok' || !r.data || !r.data.length) return;
   const own = r.data.find(x => x.own); const real = (x) => x.price != null && !(x.sub && x.subwhy.startsWith('другая')); const comp = r.data.filter(x => !x.own && real(x)).map(x => x.price).sort((a, b) => a - b);
